@@ -1,0 +1,28 @@
+[client]
+# Controls the developer toolbar.
+# "auto" (default), "developer", "viewer", or "minimal".
+toolbarMode = "minimal"
+# For multi-page apps, controls whether to display the default sidebar page navigation.
+showSidebarNavigation = true
+
+[browser]
+# Whether to gather usage statistics for Streamlit (useful for opting out)
+gatherUsageStats = false
+
+[server]
+# Port for the server to listen on
+port = 8501
+# Allow running in debug mode
+headless = true
+# Enable cross-origin resource sharing (CORS) for security
+enableCORS = true
+# Sets the number of worker threads for running the app
+# Use a higher number for apps with lots of expensive operations
+maxMessageSize = 200
+
+[theme]
+primaryColor = "#0B5394"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F7FA"
+textColor = "#333333"
+font = "sans serif"
