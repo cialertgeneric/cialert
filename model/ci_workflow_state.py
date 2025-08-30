@@ -79,15 +79,16 @@ class AlertSummaryConfig(BaseModel):
     """Configuration model for generating CI alert summaries."""
     selected_alerts: List[dict] = Field(..., description="List of selected alerts to summarize")
     prompt_text: str = Field(..., description="Customizable system prompt template")
-    use_inovis_kb: bool = Field(default=True, description="Whether to enrich with Inovis Knowledge Base")
-    use_client_kb: bool = Field(default=True, description="Whether to enrich with Client Knowledge Base")
+    use_stored_kb: bool = Field(default=True, description="Whether to enrich with Stored Knowledge Base")
+    use_custom_kb: bool = Field(default=True, description="Whether to enrich with Custom Knowledge Base")
     generated_at: datetime = Field(default_factory=datetime.now, description="Timestamp when config was created")
-    inovis_kb: Optional[str] = None
-    client_kb: Optional[str] = None
+    stored_kb: Optional[str] = None
+    custom_kb: Optional[str] = None
     crawled_articles: Optional[List[str]] = []
     final_prompt: Optional[str] = None
     report_text: Optional[str] = None
     refine_prompt: Optional[str] = None
+    report_pdf_link: Optional[str] = None
 
 from pydantic import BaseModel, Field
 from typing import List

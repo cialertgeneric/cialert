@@ -10,6 +10,7 @@ import streamlit as st
 import openai
 
 from model.ci_workflow_state import NewsArticle, CIWorkflowState  
+from db.prompt_db import get_prompt
 
 # --- API & Model Setup ---
 openai.api_key = st.secrets["OPENAI_API_KEY"]
@@ -43,6 +44,7 @@ def summarize_pharma_articles(state: CIWorkflowState) -> CIWorkflowState:
 
     def summarize_article(article_url: str, article_state: NewsArticle) -> NewsArticle:
         article_text = extract_article_text(article_url)
+        raw_prompt = get_prompt(name="summarize_news_article")
         if article_text.startswith("Error"):
             # Return original article with error in summary
             return article_state.copy(update={"summary": article_text})
@@ -50,14 +52,7 @@ def summarize_pharma_articles(state: CIWorkflowState) -> CIWorkflowState:
             model=LLM_MODEL,
             messages=[
                 {"role": "system", "content": summary_prompt},
-                {"role": "user", "content": 
-                    f"""Summarize the article in 4-5 sentences, emphasizing the key themes and strategic competitive insights. 
-                    Focus on the most relevant ideas that highlight potential opportunities, risks, or market dynamics. 
-                    Write clearly in plain English without using special characters.
-                    Inputs:
-                    - Article: {article_text}
-                    - URL: {article_url}
-                    """
+                {"role": "user", "content": raw_prompt.content.replace("{article_text}", article_text).replace("{article_url}", article_url)
                 }
             ],
             temperature=0,

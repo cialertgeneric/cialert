@@ -6,11 +6,14 @@ import requests
 import re
 import json
 import streamlit as st
+from jinja2 import Template
+from datetime import date
 
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
 from model.ci_workflow_state import NewsArticle, CIWorkflowState, AlertRequest
+from db.prompt_db import get_prompt
 
 prompt = """
 Latest news about {company} {item} ({item_class}, {category}) around {date}, focusing on {event_type}. 
@@ -25,6 +28,24 @@ def get_formatted_date():
 # ---------------------------
 # Query building from AlertRequest
 # ---------------------------
+
+def build_jinja2_perplexity_prompt(alert_request: AlertRequest) -> str:
+    """Render the template with dynamic values."""
+    today = date.today().strftime("%Y-%m-%d")
+    raw_prompt = get_prompt(name="search_ci_news")
+    print(raw_prompt)
+
+    template = Template(raw_prompt.content)
+    return template.render(
+        topic=alert_request.topic,
+        companies=", ".join(alert_request.companies) if alert_request.companies else "N/A",
+        drugs=", ".join(alert_request.drug_names) if alert_request.drug_names else "N/A",
+        indications=", ".join(alert_request.indications) if alert_request.indications else "N/A",
+        trial_phases=", ".join(alert_request.trial_phases) if alert_request.trial_phases else "N/A",
+        event_types=", ".join(alert_request.event_types) if alert_request.event_types else "N/A",
+        today=today,
+        max_results=alert_request.max_results or 10,
+    )
 
 def build_perplexity_prompt(alert_request: AlertRequest) -> str:
     parts = []
@@ -131,7 +152,7 @@ Return ONLY valid JSON in the following format (no explanations, no markdown, no
 ]
     """
 
-    user_prompt = build_perplexity_prompt(alert_request=alert)
+    user_prompt = build_jinja2_perplexity_prompt(alert_request=alert)
     print(user_prompt)
 
     headers = {

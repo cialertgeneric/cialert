@@ -10,5 +10,8 @@ async def crawlurls(urls):
             result = await crawler.arun(url=url)
             markdowns.append(result.markdown)
 
-        # Print the extracted content
+            # Print the extracted content
+            print(result.markdown)
     return markdowns
+
+asyncio.run(crawlurls(['https://inovis.global/INOVIS-competitive-intelligence-services.html#competitor-investigation']))

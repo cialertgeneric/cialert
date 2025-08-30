@@ -13,12 +13,14 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
 from model.ci_workflow_state import AlertSummaryConfig, AlertRequest, CIAlert, NewsArticle, CIReportRecord
 from db.ci_report_store import add_report
+from db.prompt_db import get_prompt
 from tools.ci_report_pdf import markdown_to_pdf
 
 from langgraph.graph import StateGraph, END
 import openai
 from langgraph.checkpoint.memory import InMemorySaver
 from bs4 import BeautifulSoup
+from util.rag_utils import add_document, retrieve, delete_document, collection, list_documents, get_full_knowledge_base
 
 # --- API & Model Setup ---
 openai.api_key = st.secrets["OPENAI_API_KEY"]
@@ -26,39 +28,6 @@ NEWSAPI_KEY = st.secrets["NEWSAPI_KEY"]
 LLM_MODEL = st.secrets["LLM_MODEL"]
 
 client = openai.OpenAI(api_key=openai.api_key)
-
-system_refinement_report_prompt = """
-You are an expert Competitive Intelligence (CI) analyst.
-I will provide you with a CI report. Your task is to refine it based on the following rules:
-
-1. Strategic Impact:
-   - Reframe in a more balanced and neutral tone.
-   - Avoid overstating competitor impact (e.g., instead of "redefine standard care," use "may influence treatment approaches").
-   - Highlight both risks and opportunities without exaggeration.
-
-2. Implications & Next Steps:
-   - Remove open-ended questions.
-   - Replace with structured, action-oriented next steps.
-   - Show how the CI team/manager/director will work with client stakeholders (e.g., Brand, Medical, Access teams).
-   - Keep recommendations flexible until client context is added.
-   - Use "CI agency" instead of company-specific branding (e.g., replace “INOVIS”).
-
-3. Client-Centric Adjustments:
-   - Add context placeholders to indicate where client-specific details (product name, strategy, etc.) should be inserted.
-   - Maintain a tone of partnership and support, rather than directive.
-
-4. General:
-   - Preserve original structure and factual accuracy of the report.
-   - Make the report professional, polished, and client-ready.
-
-INPUT REPORT:
-{ci_report}
-
-OUTPUT:
-- A revised version of the report with updated "Strategic Impact" and "Implications & Next Steps" sections.
-- Ensure language is neutral, client-centric, and action-oriented.
-- Do not add any open eneded suggestion, context placeholders
-"""
     
 # -----------------------
 # LANGGRAPH WORKFLOW
@@ -79,7 +48,7 @@ def build_workflow():
         except Exception as e:
             return f"Error extracting content: {e}"
 
-    # Step 1: Crawl alerts and Inovis site
+    # Step 1: Crawl alerts and Stored KB
     def crawl_sources(state: AlertSummaryConfig) -> AlertSummaryConfig:
         # Crawl each alert URL
         article_contents = []
@@ -92,28 +61,32 @@ def build_workflow():
             except Exception as e:
                 article_contents.append(f"### {alert.get('item')}\n\nFailed to crawl: {str(e)}")
 
-        # Crawl Inovis KB
-        try:
-            inovis_page = extract_article_text("https://inovis.global/INOVIS-competitive-intelligence-services.html#competitor-investigation")
-            inovis_kb = inovis_page if inovis_page and inovis_page else ""
-        except Exception as e:
-            inovis_kb = f"Failed to crawl Inovis site: {str(e)}"
+        # Retrieve Stored KB
+        # try:
+        #     stored_page = extract_article_text("https://inovis.global/INOVIS-competitive-intelligence-services.html#competitor-investigation")
+        #     stored_kb = stored_page if stored_page and stored_page else ""
+        # except Exception as e:
+        #     stored_kb = f"Failed to get knowledge from store: {str(e)}"
 
-        return state.copy(update={"crawled_articles": article_contents, "inovis_kb": inovis_kb})
+        stored_kb = get_full_knowledge_base()
+
+        return state.copy(update={"crawled_articles": article_contents, "stored_kb": stored_kb})
 
     # Step 2: Build prompt
     def build_prompt(state: AlertSummaryConfig) -> AlertSummaryConfig:
         # Join crawled article text
         articles_text = "\n\n".join(state.crawled_articles) if state.crawled_articles else ""
-        kb_text = state.inovis_kb or "No KB content available."
+        kb_text = state.stored_kb or "No KB content available."
         news_text = state.selected_alerts[0].get('summary')
+        custom_text = state.custom_kb
 
         # Replace placeholders in prompt_text
         raw_prompt = state.prompt_text
         final_prompt = (
             raw_prompt
             .replace("{news_text}", news_text)
-            .replace("{inovis_kb}", kb_text)
+            .replace("{stored_kb}", kb_text)
+            .replace("{custom_kb}", custom_text)
             .replace("{supporting_materials}", articles_text)
         )
 
@@ -144,9 +117,10 @@ def build_workflow():
         ci_report = state.report_text
 
         # Replace placeholders in prompt_text
-        raw_prompt = system_refinement_report_prompt
+        #raw_prompt = system_refinement_report_prompt
+        raw_prompt = get_prompt(name="refine_ci_report")
         final_prompt = (
-            raw_prompt
+            raw_prompt.content
             .replace("{ci_report}", ci_report)
         )
 
@@ -195,7 +169,7 @@ def build_workflow():
         )
         add_report(record)
 
-        return state
+        return state.copy(update={"report_pdf_link": pdf_path})
 
     # Add nodes
     graph.add_node("crawl_sources", crawl_sources)
