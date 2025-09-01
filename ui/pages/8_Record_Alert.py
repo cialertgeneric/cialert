@@ -44,7 +44,7 @@ if "logged_in" not in st.session_state or not st.session_state.logged_in:
     logger.info("User prompted for authentication", extra=st.session_state.log_extra)
     login()
 else:
-    login_message(message="📢 CI Alert Management")
+    login_message(message="CI Alert Management")
 
     # --- Selection field for input method ---
     st.markdown(
@@ -64,7 +64,7 @@ else:
         st.markdown(
             """
             <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:-200px;">
-                ➕ Add CI Alert manually
+                Add CI Alert manually
             </h2>
             """,
             unsafe_allow_html=True
@@ -157,7 +157,7 @@ else:
                         }
                         try:
                             db.insert_alert(alert)
-                            st.session_state.flash = f"✅ Alert saved for {company} - {item}"
+                            st.session_state.flash = f"Alert saved for {company} - {item}"
                             logger.info(f"Saved CI Alert for {company}-{item}", extra=st.session_state.log_extra)
                             st.text_input("Company", defaults["company"], key="company")
                             clear_form()
@@ -174,7 +174,7 @@ else:
         st.markdown(
             """
             <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                🌐 Add CI Alert from Link
+                Add CI Alert from Link
             </h2>
             """,
             unsafe_allow_html=True
@@ -186,7 +186,7 @@ else:
                 if not url_input.strip():
                     st.error("Please provide a valid URL.")
                 else:
-                    st.success(f"🔗 The feature implementation in progress, please wait for few days ...")
+                    st.success(f"The feature implementation in progress, please wait for few days ...")
 
     # -------------------------
     # Add CI Alert using prompt
@@ -195,7 +195,7 @@ else:
         st.markdown(
             """
             <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                ✍️ Add CI Alert from Prompt
+                Add CI Alert from Prompt
             </h2>
             """,
             unsafe_allow_html=True
@@ -207,7 +207,7 @@ else:
                 if not prompt_text.strip():
                     st.error("Please provide a prompt.")
                 else:
-                    st.success(f"📝 The feature implementation in progress, please wait for few days ...")
+                    st.success(f"The feature implementation in progress, please wait for few days ...")
 
     # --- Flash message ---
     if st.session_state.flash:

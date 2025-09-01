@@ -29,7 +29,7 @@ else:
 
     st.session_state.page = "ci_config"
     
-    login_message(message="🚨 Competitive Intelligence Alert Configuration")
+    login_message(message="Competitive Intelligence Alert Configuration")
 
     init_config_table()
 
@@ -49,7 +49,7 @@ else:
     st.markdown(
             """
             <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:10px;">
-                📋 CI Alert Configurations
+                CI Alert Configurations
             </h2>
             """,
             unsafe_allow_html=True
@@ -57,7 +57,7 @@ else:
 
     with st.sidebar:
         if can_edit:
-            st.markdown("## 📝 Help")
+            st.markdown("## Help")
             st.markdown(
                 """
                 **Adding an Entry**  

@@ -28,7 +28,7 @@ if "logged_in" not in st.session_state or not st.session_state.logged_in:
     login()
 else:
 
-    login_message(message="📚 Internal Knowledge Base (RAG)")
+    login_message(message="Internal Knowledge Base (RAG)")
 
     # Sidebar: section selection
     section = st.sidebar.selectbox(
@@ -57,7 +57,7 @@ else:
         elif section == "Retrieve Data from Knowledge Base":
             st.sidebar.markdown(
                 """
-                ### ℹ️ Help: Retrieve KB
+                ### Help: Retrieve KB
                 - Enter a **search query**  
                 - Adjust the slider to choose how many chunks to fetch  
                 - Results include **similarity score**, source, and content snippet
@@ -67,7 +67,7 @@ else:
         elif section == "Manage Stored Knowledge Base":
             st.sidebar.markdown(
                 """
-                ### ℹ️ Help: Manage KB
+                ### Help: Manage KB
                 - View stored documents (shows 5 by default)  
                 - Type in search box (≥2 chars) to filter by ID or Source  
                 - Delete unwanted documents directly from the KB
@@ -81,7 +81,7 @@ else:
         st.markdown(
             """
             <h2 style="text-align:left; color:#2C3E50; font-size:16px;margin-bottom:10px;">
-                📤 Upload documents to KB
+                Upload documents to KB
             </h2>
             """,
             unsafe_allow_html=True
@@ -111,7 +111,7 @@ else:
         st.markdown(
             """
             <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:10px;">
-                🔍 Query Internal KB
+                Query Internal KB
             </h2>
             """,
             unsafe_allow_html=True
@@ -129,7 +129,13 @@ else:
                     st.info("No relevant content found.")
                 else:
                     for i, (doc, meta, score) in enumerate(hits, 1):
-                        st.markdown(f"### Hit {i} | Similarity: {score:.3f}")
+                        st.markdown(f"""
+                            <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:10px;">
+                                Hit {i} | Similarity: {score:.3f}
+                            </h2>
+                            """,
+                            unsafe_allow_html=True
+                        )
                         st.markdown(f"**Source:** {meta.get('source')}")
                         st.markdown(f"**Content snippet:**\n```\n{doc[:1000]}...\n```")
 
@@ -140,7 +146,7 @@ else:
         st.markdown(
             """
             <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:10px;">
-                🗑️ Manage Documents
+                Manage Documents
             </h2>
             """,
             unsafe_allow_html=True

@@ -31,7 +31,7 @@ def login(margin=20):
     st.markdown(
         f"""
         <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-top:{margin}px;margin-bottom:10px;">
-            🔐 Executive CI Alerts Login
+            Executive CI Alerts Login
         </h2>
         """,
         unsafe_allow_html=True

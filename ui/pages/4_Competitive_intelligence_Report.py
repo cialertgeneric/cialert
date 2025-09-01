@@ -26,7 +26,7 @@ if "logged_in" not in st.session_state or not st.session_state.logged_in:
 else:
     st.sidebar.markdown("""
             <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:10px;">
-                📘 How to Download CI reports
+                How to Download CI reports
             </h2>
             """,
             unsafe_allow_html=True)
@@ -53,7 +53,7 @@ else:
         unsafe_allow_html=True
     )
 
-    login_message(message="📊 Executive Competitive Intelligence Reports")
+    login_message(message="Executive Competitive Intelligence Reports")
 
     # --- Fetch reports ---
     reports = get_reports()
@@ -65,7 +65,13 @@ else:
         df = df.reset_index(drop=True)
 
         # --- Search ---
-        search_term = st.text_input("🔍 Search Reports", placeholder="Enter company or item...")
+        st.markdown("""
+            <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:-100px;">
+                Search Reports
+            </h2>
+            """,
+            unsafe_allow_html=True)
+        search_term = st.text_input("", placeholder="Enter company or item...")
         if search_term:
             df = df[df.apply(lambda row: search_term.lower() in row.astype(str).str.lower().to_string(), axis=1)]
 
@@ -104,7 +110,7 @@ else:
                         with open(pdf_path, "rb") as f:
                             logger.info(f"Downloaidng document {pdf_path}", extra=st.session_state.log_extra)
                             st.download_button(
-                                label=f"📥 Download {os.path.basename(pdf_path)}",
+                                label=f"Download {os.path.basename(pdf_path)}",
                                 data=f,
                                 file_name=os.path.basename(pdf_path),
                                 mime="application/pdf",

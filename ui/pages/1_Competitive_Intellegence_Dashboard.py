@@ -112,17 +112,17 @@ def show_dashboard():
     # --- Metrics Header ---
     col1, col2, col3, col4, col5 = st.columns(5)
     with col1:
-        st.markdown(f"<div class='metric-box'>🔔<br>{len(df)}<br>Total Alerts</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-box'>{len(df)}<br>Total Alerts</div>", unsafe_allow_html=True)
     with col2:
-        st.markdown(f"<div class='metric-box'>🏢<br>{df['company'].nunique()}<br>Companies</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-box'>{df['company'].nunique()}<br>Companies</div>", unsafe_allow_html=True)
     with col3:
-        st.markdown(f"<div class='metric-box'>📦<br>{df['category'].nunique()}<br>Categories</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-box'>{df['category'].nunique()}<br>Categories</div>", unsafe_allow_html=True)
     with col4:
         avg_score = round(df['confidence_score'].mean(), 2)
-        st.markdown(f"<div class='metric-box'>🎯<br>{avg_score}<br>Avg. Score</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-box'>{avg_score}<br>Avg. Score</div>", unsafe_allow_html=True)
     with col5:
         today_count = len(df[df['date'] == date.today()])
-        st.markdown(f"<div class='metric-box'>📅<br>{today_count}<br>Today</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-box'>{today_count}<br>Today</div>", unsafe_allow_html=True)
 
     st.divider()
 
@@ -131,7 +131,7 @@ def show_dashboard():
         st.markdown(
             """
             <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-top: -20px; margin-bottom:5px;">
-                🔍 Filter Alerts
+                Filter Alerts
             </h2>
             """,
             unsafe_allow_html=True
@@ -165,7 +165,7 @@ def show_dashboard():
         st.markdown(
             f"""
             <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:10px;">
-                🚨 Showing {len(filtered_df)} Alert(s)
+                Showing {len(filtered_df)} Alert(s)
             </h2>
             """,
             unsafe_allow_html=True
@@ -188,7 +188,7 @@ def show_dashboard():
                     # ✅ Reset checkbox selections
                     for i in range(len(filtered_df)):
                         st.session_state[f"alert_{i}"] = False
-                    st.success("✅ Selected alerts deleted successfully")
+                    st.success("Selected alerts deleted successfully")
                     st.rerun()
     with col_button:
         if has_access("update_report"):
@@ -216,7 +216,7 @@ def show_dashboard():
                 <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
                 <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Score:</b> {row['confidence_score']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
                 <div style="margin-top: 0.5rem;"><b>Summary:</b> {row['summary']}
-                <a href="{row['url']}" target="_blank">🔗 Source</a></div>
+                <a href="{row['url']}" target="_blank">Source</a></div>
                 <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
             </div>
             """, unsafe_allow_html=True)
@@ -240,7 +240,7 @@ if "logged_in" not in st.session_state or not st.session_state.logged_in:
 else:
     render_header()
 
-    login_message(message="📊 Executive Dashboard: CI Alerts")
+    login_message(message="Executive Dashboard: CI Alerts")
 
     if st.session_state.get("page") not in ["alert_summary", "alert_report"]:
         logger.info("Loading user dashboard for display", extra=st.session_state.log_extra)
@@ -251,7 +251,7 @@ else:
             st.markdown(
                 f"""
                 <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:5px;">
-                    📝 Execute Alert Summary
+                    Execute Alert Summary
                 </h2>
                 """,
                 unsafe_allow_html=True
@@ -277,7 +277,7 @@ else:
                         <div class='alert-header'>{alert['company']} – <b>{alert['item']}</b> <i>({alert['item_class']})</i></div>
                         <div><b>Date:</b> {alert['date']} | <b>Category:</b> {alert['category']} | <b>Score:</b> {alert['confidence_score']} | <b>Event(s):</b> {', '.join(alert['event_type'])}</div>
                         <div style="margin-top: 0.5rem;"><b>Summary:</b> {alert['summary']}
-                        <a href="{alert['url']}" target="_blank">🔗 Source</a></div>
+                        <a href="{alert['url']}" target="_blank">Source</a></div>
                         <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
                     </div>
                     """, unsafe_allow_html=True)
@@ -286,18 +286,18 @@ else:
             #st.markdown("**📝 Review and Configure Report Generation Prompt**")
             system_prompt = get_prompt(name="generate_ci_report")
             st.markdown("")
-            prompt_text = st.text_area("**📝 Review and Configure Report Generation Prompt**",
+            prompt_text = st.text_area("**Review and Configure Report Generation Prompt**",
                                         value=system_prompt.content,
                                         height=300,
                                         help="Edit the template below to guide how breaking news will be summarized into CI alerts")
             # --- Knowledge Base Checkboxes (default checked) ---
-            ##st.write("**📝 Configure Knowledge Base to enrich report**")
+            ##st.write("**Configure Knowledge Base to enrich report**")
             st.markdown("")
             use_stored_kb = st.checkbox("Enrich with Stored Knowledge Base", value=True)
             use_custom_kb = st.checkbox("Enrich with Custom Knowledge Base", value=False)
             custom_kb = ""
             if use_custom_kb:
-                custom_kb = st.text_area("**📝 Insert custom knowledge information to enrich report **",
+                custom_kb = st.text_area("**Insert custom knowledge information to enrich report **",
                                         value="",
                                         height=200)
 
@@ -316,7 +316,7 @@ else:
 
                     # Store in session
                     st.session_state.alert_summary_config = config
-                    st.success("✅ Alert summary executed with provided configuration!")
+                    st.success("Alert summary executed with provided configuration!")
                     
 
                     st.session_state.page = "alert_report"
@@ -336,7 +336,7 @@ else:
             st.markdown(
                 f"""
                 <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:5px;">
-                    📝 Alert Report ...
+                    Alert Report ...
                 </h2>
                 """,
                 unsafe_allow_html=True
@@ -357,7 +357,7 @@ else:
                 st.rerun()
 
             logger.info("📝 Report creation in progress ...", extra=st.session_state.log_extra)
-            with st.status("📝 Report creation in progress ...", expanded=True) as status:
+            with st.status("Report creation in progress ...", expanded=True) as status:
             #with st.expander("", expanded=True):
 
                 result = execute_ci_report_workflow(st.session_state.get("alert_summary_config"))
@@ -371,7 +371,7 @@ else:
                     st.markdown(
                         f"""
                         <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            📌 Subject
+                            Subject
                         </h2>
                         """,
                         unsafe_allow_html=True
@@ -382,7 +382,7 @@ else:
                     st.markdown(
                         f"""
                         <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            📝 Summary
+                            Summary
                         </h2>
                         """,
                         unsafe_allow_html=True
@@ -393,7 +393,7 @@ else:
                     st.markdown(
                         f"""
                         <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            🔑 Key Findings
+                            Key Findings
                         </h2>
                         """,
                         unsafe_allow_html=True
@@ -406,7 +406,7 @@ else:
                     st.markdown(
                         f"""
                         <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            📈 Strategic Impact
+                            Strategic Impact
                         </h2>
                         """,
                         unsafe_allow_html=True
@@ -417,7 +417,7 @@ else:
                     st.markdown(
                         f"""
                         <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            🚀 Implications & Next Steps
+                            Implications & Next Steps
                         </h2>
                         """,
                         unsafe_allow_html=True
@@ -426,6 +426,6 @@ else:
                     for s in steps:
                         st.markdown(f"- {s}")
 
-                logger.info("✅ Report creation completed", extra=st.session_state.log_extra)
-                status.update(label="✅ Report creation completed", state="complete")
+                logger.info("Report creation completed", extra=st.session_state.log_extra)
+                status.update(label="Report creation completed", state="complete")
 

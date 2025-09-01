@@ -40,7 +40,7 @@ if "logged_in" not in st.session_state or not st.session_state.logged_in:
     logger.info("User prompted for authentication", extra=st.session_state.log_extra)
     login()
 else:
-    login_message(message="📖 How to Use the Competitive Intelligence (CI) Alerts Portal")
+    login_message(message="How to Use the Competitive Intelligence (CI) Alerts Portal")
     
     logger.info("Loading help guide for portal users", extra=st.session_state.log_extra)
     st.info("This guide explains how to navigate and use each section of the CI Alerts Portal based on your role.")
@@ -51,7 +51,7 @@ else:
     st.markdown(
                 f"""
                 <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:-10px;">
-                    🔗 Quick Navigation
+                    Quick Navigation
                 </h2>
                 """,
                 unsafe_allow_html=True
@@ -73,7 +73,7 @@ else:
     st.markdown(
                 f"""
                 <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:-10px;">
-                    🔐 Login & Roles
+                    Login & Roles
                 </h2>
                 """,
                 unsafe_allow_html=True
@@ -95,7 +95,7 @@ else:
     st.markdown(
                 f"""
                 <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:-10px;">
-                    📊 Dashboard
+                    Dashboard
                 </h2>
                 """,
                 unsafe_allow_html=True
@@ -105,11 +105,11 @@ else:
     It shows CI Alerts, key stats, and lets you filter + explore alerts.  
 
     **Key Metrics (top cards):**  
-    - 🔔 **Total Alerts** – number of alerts in the system.  
-    - 🏢 **Companies Tracked** – unique companies with alerts.  
-    - 📦 **Categories** – distribution of alert categories.  
-    - 🎯 **Average Confidence Score** – indicator of alert quality.  
-    - 📅 **Alerts Today** – alerts created in the last 24h.  
+    - **Total Alerts** – number of alerts in the system.  
+    - **Companies Tracked** – unique companies with alerts.  
+    - **Categories** – distribution of alert categories.  
+    - **Average Confidence Score** – indicator of alert quality.  
+    - **Alerts Today** – alerts created in the last 24h.  
 
     **Alert Cards:**  
     - Show company, item, category, event type, score, tags, risks, and source link.  
@@ -132,7 +132,7 @@ else:
     st.markdown(
                 f"""
                 <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:-10px;">
-                    ⚙️ Configuration
+                    Configuration
                 </h2>
                 """,
                 unsafe_allow_html=True
@@ -155,7 +155,7 @@ else:
     st.markdown(
                 f"""
                 <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:-10px;">
-                    ✍️ Prompt Management
+                    Prompt Management
                 </h2>
                 """,
                 unsafe_allow_html=True
@@ -172,7 +172,7 @@ else:
         - **Language constraints** (English only, formal, etc).  
     - When generating reports, users can select a prompt.  
 
-    ⚠️ Executives/Viewers cannot edit prompts.  
+    Executives/Viewers cannot edit prompts.  
     """)
 
     # -------------------------
@@ -181,7 +181,7 @@ else:
     st.markdown(
                 f"""
                 <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:-10px;">
-                    📝 CI Reports
+                    CI Reports
                 </h2>
                 """,
                 unsafe_allow_html=True
@@ -200,10 +200,10 @@ else:
     - Admins/Analysts can delete reports.  
 
     **Report Structure:**  
-    - 📌 Subject  
-    - 📝 Summary (6–8 sentences, main content only)  
-    - 🔑 Key Findings  
-    - 📈 Strategic Impact  
-    - 🚀 Implications & Next Steps  
+    - Subject  
+    - Summary (6–8 sentences, main content only)  
+    - Key Findings  
+    - Strategic Impact  
+    - Implications & Next Steps  
     """)
 

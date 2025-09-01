@@ -38,7 +38,7 @@ if "logged_in" not in st.session_state or not st.session_state.logged_in:
     login()
 else:
     # --- Main display ---
-    login_message(message="📄 Log Viewer")
+    login_message(message="Log Viewer")
 
     if not has_access("config_prompt"):
             st.warning("You do not have permission to manage prompts.")
@@ -47,7 +47,15 @@ else:
         # Log file selection
         # -----------------------------
         log_files = ["logs/ci_ui_app.log"]
-        selected_log = st.selectbox("Select log file", options=log_files)
+        st.markdown(
+            f"""
+            <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:-100px;">
+                Select log file
+            </h2>
+            """,
+            unsafe_allow_html=True
+        )
+        selected_log = st.selectbox("", options=log_files)
         refresh = st.button("Refresh Logs")
 
         logger.info(f"Loading log messages from file - {selected_log}", extra=st.session_state.log_extra)

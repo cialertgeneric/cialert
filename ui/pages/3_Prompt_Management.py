@@ -111,7 +111,7 @@ else:
                     clear_form()
 
     # --- Main display ---
-    login_message(message="✍️ Prompt Management")
+    login_message(message="Prompt Management")
 
     if st.session_state.flash:
         st.success(st.session_state.flash)
