@@ -49,6 +49,8 @@ def init_config_table():
         cursor.execute("ALTER TABLE alert_config ADD COLUMN event_types TEXT")
     if "frequency" not in columns:
         cursor.execute("ALTER TABLE alert_config ADD COLUMN frequency TEXT DEFAULT '24h'")
+    if "change_id" not in columns:
+        cursor.execute("ALTER TABLE alert_config ADD COLUMN change_id TEXT")
 
     conn.commit()
     conn.close()
@@ -64,8 +66,8 @@ def add_config(alert: AlertRequest):
     conn.execute(
         """
         INSERT OR REPLACE INTO alert_config 
-        (topic, companies, domains, classes, max_results, drug_names, indications, trial_phases, regions, event_types, frequency) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (topic, companies, domains, classes, max_results, drug_names, indications, trial_phases, regions, event_types, frequency, change_id) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             alert.topic.strip(),
@@ -78,7 +80,8 @@ def add_config(alert: AlertRequest):
             ",".join(alert.trial_phases) if alert.trial_phases else "",
             ",".join(alert.regions) if alert.regions else "",
             ",".join(alert.event_types) if alert.event_types else "",
-            alert.frequency
+            alert.frequency,
+            alert.change_id
         )
     )
     conn.commit()
@@ -90,8 +93,8 @@ def update_config(alert: AlertRequest):
     conn.execute(
         """
         INSERT OR REPLACE INTO alert_config 
-        (topic, companies, domains, classes, max_results, drug_names, indications, trial_phases, regions, event_types, frequency)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (topic, companies, domains, classes, max_results, drug_names, indications, trial_phases, regions, event_types, frequency, change_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             alert.topic.strip(),
@@ -104,7 +107,8 @@ def update_config(alert: AlertRequest):
             ",".join(alert.trial_phases) if alert.trial_phases else "",
             ",".join(alert.regions) if alert.regions else "",
             ",".join(alert.event_types) if alert.event_types else "",
-            alert.frequency
+            alert.frequency,
+            alert.change_id
         )
     )
     conn.commit()
@@ -116,3 +120,11 @@ def delete_config(alert: AlertRequest):
     conn.commit()
     conn.close()
 
+def delete_other_change_ids(valid_change_id: str):
+    """
+    Delete all rows not associated with the current change_id.
+    """
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("DELETE FROM alert_config WHERE change_id != ?", (valid_change_id,))
+    conn.commit()
+    conn.close()

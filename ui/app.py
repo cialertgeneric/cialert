@@ -33,6 +33,7 @@ pg = st.navigation([
         st.Page("pages/5_Competitive_Knowledge_Base.py", title="Knowledge RAG", icon=":material/library_books:"),
         st.Page("pages/6_Competitive_Intelligence_Usage.py", title="Help", icon=":material/data_usage:"),
         st.Page("pages/7_Service_Logs.py", title="Monitoring", icon=":material/monitoring:"),
+        st.Page("pages/8_Record_Alert.py", title="Record Alert", icon=":material/assistant:"),
     ])
 
 pg.run()

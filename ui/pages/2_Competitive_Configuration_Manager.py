@@ -1,12 +1,14 @@
 import os
 import sys
+import math
+import uuid
 
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
 import streamlit as st
 from model.ci_workflow_state import AlertRequest
-from db.ci_alert_config import init_config_table, load_config, add_config, update_config, delete_config
+from db.ci_alert_config import init_config_table, load_config, add_config, update_config, delete_config, delete_other_change_ids
 from util.ui_roles import has_access
 
 from util.auth import login, login_message, render_header
@@ -95,25 +97,39 @@ else:
 
         if can_edit:
             if st.button("Save"):
+                change_id = str(uuid.uuid4())
                 for _, row in edited_df.iterrows():
+                    # Check if max_results exists and is not NaN before converting
+                    max_results_value = row.get("max_results")
+                    max_results = 10
+                    if math.isnan(max_results_value) or max_results_value is None:
+                        max_results = 10
+                    else:
+                        max_results = int(max_results_value)
                     alert_obj = AlertRequest(
                         topic=row.get("topic", "").strip(),
                         companies=[c.strip() for c in (row.get("companies") or "").split(",") if c.strip()],
                         domains=[d.strip() for d in (row.get("domains") or "").split(",") if d.strip()],
                         classes=[cl.strip() for cl in (row.get("classes") or "").split(",") if cl.strip()],
-                        max_results=int(row.get("max_results") or 10),
+                        max_results=max_results,
                         drug_names=[d.strip() for d in (row.get("drug_names") or "").split(",") if d.strip()],
                         indications=[i.strip() for i in (row.get("indications") or "").split(",") if i.strip()],
                         trial_phases=[t.strip() for t in (row.get("trial_phases") or "").split(",") if t.strip()],
                         regions=[r.strip() for r in (row.get("regions") or "").split(",") if r.strip()],
                         event_types=[e.strip() for e in (row.get("event_types") or "").split(",") if e.strip()],
-                        frequency=row.get("frequency") or "24h"
+                        frequency=row.get("frequency") or "24h",
+                        change_id=change_id
                     )
+                    logger.info(f"Saved all changes in database{alert_obj}", extra=st.session_state.log_extra)
                     update_config(alert_obj)
+                logger.info(f"Deleting rest of the records, change id = {change_id}", extra=st.session_state.log_extra)
+                delete_other_change_ids(valid_change_id=change_id)
                 logger.info("Saved all changes in database", extra=st.session_state.log_extra)
                 st.success("All changes saved successfully.")
                 st.rerun()
         # Show notice if user cannot edit
         else:
             st.info("You have read-only access. Editing is disabled for your role.")
+
+
 

@@ -27,6 +27,7 @@ class AlertRequest(BaseModel):
 
     # --- New: Execution Frequency ---
     frequency: Literal["4h", "8h", "24h", "weekly"] = "24h"
+    change_id: Optional[str]
 
 # --- Prompt 1: NewsArticle ---
 class NewsArticle(BaseModel):

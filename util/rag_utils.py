@@ -15,9 +15,13 @@ CHROMA_DIR = "data/chroma_db"
 COLLECTION_NAME = "internal_kb"
 
 client = chromadb.PersistentClient(path=CHROMA_DIR)
+ef = embedding_functions.OpenAIEmbeddingFunction(
+        api_key=st.secrets["OPENAI_API_KEY"],
+        model_name="text-embedding-ada-002"
+    )
 
 if COLLECTION_NAME in [c.name for c in client.list_collections()]:
-    collection = client.get_collection(name=COLLECTION_NAME)
+    collection = client.get_collection(name=COLLECTION_NAME, embedding_function=ef)
 else:
     ef = embedding_functions.OpenAIEmbeddingFunction(
         api_key=st.secrets["OPENAI_API_KEY"],
