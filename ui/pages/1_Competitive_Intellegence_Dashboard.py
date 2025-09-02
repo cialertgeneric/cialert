@@ -143,7 +143,8 @@ def show_dashboard():
         item_filter = st.multiselect("Item", sorted(df["item"].unique()))
         category_filter = st.multiselect("Category", sorted(df["category"].unique()))
         event_filter = st.multiselect("Event Type", sorted(set(e for sub in df["event_type"] for e in sub)))
-        # min_score = st.slider("Min Confidence Score", 0.0, 10.0, 1.0, 0.1)
+        if has_access("alert_score"):
+            min_score = st.slider("Min Confidence Score", 0.0, 10.0, 1.0, 0.1)
         max_results = st.slider("Max Results", 10, 200, 100, step=10)
         from_date = st.date_input("From Date", value=df['date'].max())
         to_date = st.date_input("To Date", value=df['date'].max())
@@ -214,15 +215,26 @@ def show_dashboard():
 
         alert_container = st.container()
         with alert_container:
-            st.markdown(f"""
-            <div class='alert-card'>
-                <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
-                <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
-                <div style="margin-top: 0.5rem;"><b>Summary:</b> {row['summary']}
-                <a href="{row['url']}" target="_blank">Source</a></div>
-                <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
-            </div>
-            """, unsafe_allow_html=True)
+            if has_access("alert_score"):
+                st.markdown(f"""
+                <div class='alert-card'>
+                    <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
+                    <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Score:</b> {row['confidence_score']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
+                    <div style="margin-top: 0.5rem;"><b>Summary:</b> {row['summary']}
+                    <a href="{row['url']}" target="_blank">Source</a></div>
+                    <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                st.markdown(f"""
+                <div class='alert-card'>
+                    <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
+                    <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
+                    <div style="margin-top: 0.5rem;"><b>Summary:</b> {row['summary']}
+                    <a href="{row['url']}" target="_blank">Source</a></div>
+                    <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
+                </div>
+                """, unsafe_allow_html=True)
 
             # Checkbox to select this alert
             checked = st.checkbox("Select this alert", key=f"alert_{i}")
@@ -253,7 +265,7 @@ else:
         if st.session_state.get("page") == "alert_summary":
             st.markdown(
                 f"""
-                <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:5px;">
+                <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
                     Execute Alert Summary
                 </h2>
                 """,
@@ -336,15 +348,6 @@ else:
                 st.rerun()
 
         if st.session_state.get("page") == "alert_report":
-            st.markdown(
-                f"""
-                <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:5px;">
-                    Alert Report ...
-                </h2>
-                """,
-                unsafe_allow_html=True
-            )
-
             # --- Buttons in same row, close to each other ---
             col1, col2 = st.columns([0.85, 0.15])  # small widths for buttons, rest for spacing
             
@@ -360,75 +363,27 @@ else:
                 st.rerun()
 
             logger.info("📝 Report creation in progress ...", extra=st.session_state.log_extra)
+            pdf_path = None
             with st.status("Report creation in progress ...", expanded=True) as status:
-            #with st.expander("", expanded=True):
 
                 result = execute_ci_report_workflow(st.session_state.get("alert_summary_config"))
                 
-                #st.json(result)
+                # st.json(result)
 
-                sections = parse_markdown(result.get("report_text"))
+                pdf_path = result.get("report_pdf_link")
 
-                # Display sections
-                if sections["Subject"]:
-                    st.markdown(
-                        f"""
-                        <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            Subject
-                        </h2>
-                        """,
-                        unsafe_allow_html=True
-                    )
-                    st.markdown(sections["Subject"].group(1).strip())
-
-                if sections["Summary"]:
-                    st.markdown(
-                        f"""
-                        <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            Summary
-                        </h2>
-                        """,
-                        unsafe_allow_html=True
-                    )
-                    st.markdown(sections["Summary"].group(1).strip())
-
-                if sections["Key Findings"]:
-                    st.markdown(
-                        f"""
-                        <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            Key Findings
-                        </h2>
-                        """,
-                        unsafe_allow_html=True
-                    )
-                    findings = [line.strip("- ").strip() for line in sections["Key Findings"].group(1).split("\n") if line.strip()]
-                    for f in findings:
-                        st.markdown(f"- {f}")
-
-                if sections["Strategic Impact"]:
-                    st.markdown(
-                        f"""
-                        <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            Strategic Impact
-                        </h2>
-                        """,
-                        unsafe_allow_html=True
-                    )
-                    st.markdown(sections["Strategic Impact"].group(1).strip())
-
-                if sections["Implications & Next Steps"]:
-                    st.markdown(
-                        f"""
-                        <h2 style="text-align:left; color:#2C3E50; font-size:16px; margin-bottom:5px;">
-                            Implications & Next Steps
-                        </h2>
-                        """,
-                        unsafe_allow_html=True
-                    )
-                    steps = [line.strip("- ").strip() for line in sections["Implications & Next Steps"].group(1).split("\n") if line.strip()]
-                    for s in steps:
-                        st.markdown(f"- {s}")
+                st.pdf(pdf_path)
 
                 logger.info("Report creation completed", extra=st.session_state.log_extra)
                 status.update(label="Report creation completed", state="complete")
 
+            if pdf_path is not None:
+                with open(pdf_path, "rb") as f:
+                    st.download_button(
+                        label=f"Download",
+                        data=f,
+                        file_name=os.path.basename(pdf_path),
+                        mime="application/pdf",
+                        icon=":material/download:",
+                        on_click="ignore"
+                    )

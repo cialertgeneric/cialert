@@ -17,7 +17,8 @@ ACCESS = [
     "config_prompt",
     "view_prompt",
     "view_alerts",
-    "update_alerts"
+    "update_alerts",
+    "alert_score"
 ]
 
 # -------------------------

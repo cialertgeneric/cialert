@@ -48,7 +48,7 @@ def add_report(record: CIReportRecord):
 def get_reports() -> List[CIReportRecord]:
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
-    c.execute("SELECT company, item, item_class, generated_time, report_pdf_link FROM ci_reports")
+    c.execute("SELECT company, item, item_class, generated_time, report_pdf_link FROM ci_reports ORDER BY generated_time DESC LIMIT 1000")
     rows = c.fetchall()
     conn.close()
     return [
