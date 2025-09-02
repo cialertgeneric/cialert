@@ -14,20 +14,20 @@ from util.ci_logger import get_logger
 logger = get_logger(app_module="home", app_logger="ci_ui_apps", log_file="logs/ci_ui_app.log")
 
 st.set_page_config(
-    page_title="Competitive Intelligence Alert System",
+    page_title="SignaX by INOVIS",
     page_icon="favicon.png",
 )
 
 sidebar_logo = ":material/notification_important: CI Alert System"
 
 st.logo(
-    image="ci.jpg", # The main logo shown in the sidebar
+    image="INOVIS-logo-alone-2025.jpg", # The main logo shown in the sidebar
     link="https://cialert.aiagentasservice.com",
-    size="medium"
+    size="large"
 )
 pg = st.navigation([
         st.Page("pages/1_Competitive_Intellegence_Dashboard.py", title="Dashboard", icon=":material/home:"),
-        st.Page("pages/2_Competitive_Configuration_Manager.py", title="Configuration", icon=":material/tune:"),
+        st.Page("pages/2_Competitive_Configuration_Manager.py", title="SignaX Configuration", icon=":material/tune:"),
         st.Page("pages/3_Prompt_Management.py", title="Prompt", icon=":material/call_to_action:"),
         st.Page("pages/4_Competitive_intelligence_Report.py", title="Report", icon=":material/picture_as_pdf:"),
         st.Page("pages/5_Competitive_Knowledge_Base.py", title="Knowledge Base", icon=":material/library_books:"),

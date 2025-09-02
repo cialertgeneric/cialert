@@ -3,6 +3,7 @@ import pandas as pd
 import sqlite3
 from datetime import datetime, date
 import re
+from streamlit_autorefresh import st_autorefresh
 
 import os,sys
 # Add project root to sys.path
@@ -59,6 +60,8 @@ def load_alerts():
 def show_dashboard():
     # --- Page config ---
     st.set_page_config(page_title="Executive CI Alerts Dashboard", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+    with st.container(height=1, border=False):
+        st_autorefresh(interval=10000, key="data_refresh")
 
     #print("Loading Alerts")
     df = load_alerts()
@@ -110,17 +113,17 @@ def show_dashboard():
     """, unsafe_allow_html=True)
 
     # --- Metrics Header ---
-    col1, col2, col3, col4, col5 = st.columns(5)
+    col1, col2, col3, col4 = st.columns(4)
     with col1:
         st.markdown(f"<div class='metric-box'>{len(df)}<br>Total Alerts</div>", unsafe_allow_html=True)
     with col2:
         st.markdown(f"<div class='metric-box'>{df['company'].nunique()}<br>Companies</div>", unsafe_allow_html=True)
     with col3:
         st.markdown(f"<div class='metric-box'>{df['category'].nunique()}<br>Categories</div>", unsafe_allow_html=True)
+    # with col4:
+    #     avg_score = round(df['confidence_score'].mean(), 2)
+    #     st.markdown(f"<div class='metric-box'>{avg_score}<br>Avg. Score</div>", unsafe_allow_html=True)
     with col4:
-        avg_score = round(df['confidence_score'].mean(), 2)
-        st.markdown(f"<div class='metric-box'>{avg_score}<br>Avg. Score</div>", unsafe_allow_html=True)
-    with col5:
         today_count = len(df[df['date'] == date.today()])
         st.markdown(f"<div class='metric-box'>{today_count}<br>Today</div>", unsafe_allow_html=True)
 
@@ -140,9 +143,9 @@ def show_dashboard():
         item_filter = st.multiselect("Item", sorted(df["item"].unique()))
         category_filter = st.multiselect("Category", sorted(df["category"].unique()))
         event_filter = st.multiselect("Event Type", sorted(set(e for sub in df["event_type"] for e in sub)))
-        min_score = st.slider("Min Confidence Score", 0.0, 10.0, 1.0, 0.1)
+        # min_score = st.slider("Min Confidence Score", 0.0, 10.0, 1.0, 0.1)
         max_results = st.slider("Max Results", 10, 200, 100, step=10)
-        from_date = st.date_input("From Date", value=df['date'].min())
+        from_date = st.date_input("From Date", value=df['date'].max())
         to_date = st.date_input("To Date", value=df['date'].max())
 
     # --- Apply filters ---
@@ -156,7 +159,7 @@ def show_dashboard():
         filtered_df = filtered_df[filtered_df["category"].isin(category_filter)]
     if event_filter:
         filtered_df = filtered_df[filtered_df["event_type"].apply(lambda ev: any(e in ev for e in event_filter))]
-    filtered_df = filtered_df[filtered_df["confidence_score"] >= min_score]
+    filtered_df = filtered_df[filtered_df["confidence_score"] >= 0]
     filtered_df = filtered_df.head(max_results)
 
     # --- Display filtered results ---
@@ -214,7 +217,7 @@ def show_dashboard():
             st.markdown(f"""
             <div class='alert-card'>
                 <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
-                <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Score:</b> {row['confidence_score']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
+                <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
                 <div style="margin-top: 0.5rem;"><b>Summary:</b> {row['summary']}
                 <a href="{row['url']}" target="_blank">Source</a></div>
                 <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>

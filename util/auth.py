@@ -31,7 +31,7 @@ def login(margin=20):
     st.markdown(
         f"""
         <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-top:{margin}px;margin-bottom:10px;">
-            Executive CI Alerts Login
+            Login to SignaX Portal
         </h2>
         """,
         unsafe_allow_html=True
@@ -101,7 +101,7 @@ def render_header():
         """
         <div style="border-bottom:2px solid #2C3E50; padding-bottom:0px; margin-bottom:0px;">
             <h2 style="color:#2C3E50; margin-top:-30px; margin-bottom:-10px; font-size:22px;">
-                🅲🅸 Competitive Intelligence System Portal
+                SignaX by INOVIS
             </h2>
         </div>
         """,

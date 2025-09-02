@@ -47,13 +47,8 @@ else:
     login_message(message="CI Alert Management")
 
     # --- Selection field for input method ---
-    st.markdown(
-        "<h4 style='font-size:16px; color:#2C3E50; margin-bottom:-70px;'>Select method to add CI Alert</h4>", 
-        unsafe_allow_html=True
-    )
-
     method = st.selectbox(
-        "",  # leave label empty since we styled it manually
+        "Select method to add CI Alert",  # leave label empty since we styled it manually
         ["Add CI Alert manually", "Add CI Alert using link", "Add CI Alert using prompt"]
     )
 

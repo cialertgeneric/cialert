@@ -52,9 +52,7 @@ else:
         #st.title("Prompt Editor")
         
         # Check role for adding/updating prompts
-        if not has_access("config_prompt"):
-            st.warning("You do not have permission to manage prompts.")
-        else:
+        if has_access("config_prompt"):
             # If editing, pre-fill form values (but don't overwrite session keys directly)
             default_node = st.session_state.node
             default_content = st.session_state.content1
@@ -117,16 +115,17 @@ else:
         st.success(st.session_state.flash)
         st.session_state.flash = ""
 
-    prompts = get_prompts().prompts
+    if has_access("config_prompt"):
+        prompts = get_prompts().prompts
 
-    if not prompts:
-        st.info("No prompts yet — add one from the sidebar.")
-    else:
-        for p in prompts:
-            cols = st.columns([2.5, 9.5, 0.8, 1.2])
-            cols[0].write(f"**{p.name}**")
-            cols[1].markdown(f"```{p.content[:2000] + ('...' if len(p.content) > 2000 else '')}```")
-            if has_access("config_prompt"):
+        if not prompts:
+            st.info("No prompts yet — add one from the sidebar.")
+        else:
+            for p in prompts:
+                cols = st.columns([2.5, 9.5, 0.8, 1.2])
+                cols[0].write(f"**{p.name}**")
+                cols[1].markdown(f"```{p.content[:2000] + ('...' if len(p.content) > 2000 else '')}```")
+                
                 if cols[2].button("Edit", key=f"edit_{p.name}"):
                     st.session_state.edit_node = p.name
                     st.rerun()
@@ -135,5 +134,9 @@ else:
                     st.session_state.flash = f"Deleted prompt '{p.name}'."
                     st.rerun()
 
-    st.markdown("---")
+        st.markdown("---")
+    else:
+        st.warning("""
+            Access Restricted - This page contains content that is available only to users with the Admin role. Please contact your system administrator if you believe you should have access.
+        """)
 

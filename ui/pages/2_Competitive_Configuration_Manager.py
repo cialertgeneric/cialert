@@ -92,7 +92,7 @@ else:
         filtered_df_display = filtered_df.reset_index(drop=True)
 
         # Use experimental data editor for editable table
-        edited_df = st.data_editor(filtered_df_display, num_rows="dynamic", use_container_width=True, height=450, disabled=not can_edit)
+        edited_df = st.data_editor(filtered_df_display, num_rows="dynamic", width='stretch', height=450, disabled=not can_edit)
 
 
         if can_edit:

@@ -47,7 +47,7 @@ else:
         if section == "Store New Knowledge Base":
             st.sidebar.markdown(
                 """
-                ### ℹ️ Help: Store KB
+                ### Help: Store KB
                 - Upload **PDF, Markdown, or TXT** files  
                 - Optionally **enrich metadata** using OpenAI  
                 - Each uploaded document gets stored in the KB for retrieval later
@@ -153,7 +153,7 @@ else:
         )
         all_docs = list_documents()
         if all_docs:
-            search_text = st.text_input("🔎 Type to search documents by ID or Source")
+            search_text = st.text_input("Type to search documents by ID or Source")
 
             # Show filtered docs if search text has at least 2 characters
             if search_text.strip() and len(search_text.strip()) >= 2:
@@ -172,12 +172,12 @@ else:
                     with container:
                         cols = st.columns([3, 4, 1])
                         with cols[0]:
-                            st.markdown(f"**📄 ID:** {doc_id}")
-                            st.markdown(f"**🖇 Source:** {meta.get('source')}")
+                            st.markdown(f"**ID:** {doc_id}")
+                            st.markdown(f"**Source:** {meta.get('source')}")
                         with cols[1]:
                             st.markdown(f"**Snippet:**\n```\n{snippet}\n```")
                         with cols[2]:
-                            if st.button("🗑 Delete", key=f"del_{doc_id}", use_container_width=True):
+                            if st.button("Delete", key=f"del_{doc_id}", use_container_width=True):
                                 delete_document(doc_id)
                                 st.success(f"Deleted document: {doc_id}")
                                 logger.info(f"Deleted document from knowledge base {doc_id}", extra=st.session_state.log_extra)

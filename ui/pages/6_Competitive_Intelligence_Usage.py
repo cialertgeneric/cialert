@@ -5,22 +5,10 @@ from datetime import datetime
 # Add project root
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
-from util.auth import login, login_message
 from util.ci_logger import get_logger
+from util.auth import login, login_message,render_header
 
 logger = get_logger(app_module="usage", app_logger="ci_ui_apps", log_file="logs/ci_ui_app.log")
-
-def render_header():
-    st.markdown(
-        """
-        <div style="border-bottom:2px solid #2C3E50; padding-bottom:0px; margin-bottom:0px;">
-            <h2 style="color:#2C3E50; margin-top:-30px; font-size:22px;">
-                🅲🅸 Competitive Intelligence System Portal
-            </h2>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
 
 # -------------------------
 # PAGE CONFIG
@@ -40,7 +28,7 @@ if "logged_in" not in st.session_state or not st.session_state.logged_in:
     logger.info("User prompted for authentication", extra=st.session_state.log_extra)
     login()
 else:
-    login_message(message="How to Use the Competitive Intelligence (CI) Alerts Portal")
+    login_message(message="How to Use Portal")
     
     logger.info("Loading help guide for portal users", extra=st.session_state.log_extra)
     st.info("This guide explains how to navigate and use each section of the CI Alerts Portal based on your role.")
