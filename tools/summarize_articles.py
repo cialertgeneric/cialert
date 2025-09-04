@@ -1,5 +1,6 @@
 import os
 import sys
+import unicodedata
 
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
@@ -40,10 +41,14 @@ def extract_article_text(url: str) -> str:
     except Exception as e:
         return f"Error extracting content: {e}"
 
+def normalize_unicode(text: str) -> str:
+    return unicodedata.normalize("NFKC", text)
+
 def summarize_pharma_articles(state: CIWorkflowState) -> CIWorkflowState:
 
     def summarize_article(article_url: str, article_state: NewsArticle) -> NewsArticle:
-        article_text = extract_article_text(article_url)
+        article_text = normalize_unicode(extract_article_text(article_url))
+
         raw_prompt = get_prompt(name="summarize_news_article")
         if article_text.startswith("Error"):
             # Return original article with error in summary

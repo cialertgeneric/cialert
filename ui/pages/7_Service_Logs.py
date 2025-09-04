@@ -49,7 +49,7 @@ else:
         log_files = ["logs/ci_ui_app.log"]
         
         selected_log = st.selectbox("Select log file", options=log_files)
-        refresh = st.button("Refresh Logs")
+        refresh = st.button("Refresh Logs", type="primary")
 
         logger.info(f"Loading log messages from file - {selected_log}", extra=st.session_state.log_extra)
 

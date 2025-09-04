@@ -23,7 +23,7 @@ def login(margin=20):
     Display login form and store login state in st.session_state.
     """
     st.set_page_config(
-        page_title="Executive CI Alerts", 
+        page_title="SignaX by Inovis", 
         page_icon="🅲🅸", 
         layout="wide", 
         initial_sidebar_state="expanded"
@@ -37,6 +37,19 @@ def login(margin=20):
         unsafe_allow_html=True
     )
 
+    # Inject CSS for sidebar background
+    st.markdown(
+        """
+        <style>
+            /* Sidebar background */
+            section[data-testid="stSidebar"] {
+                background-color: #ecf0ee !important;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
     if "logged_in" not in st.session_state:
         st.session_state.logged_in = False
         st.session_state.username = None
@@ -46,7 +59,7 @@ def login(margin=20):
 
     username = st.text_input("Username")
     password = st.text_input("Password", type="password")
-    login_btn = st.button("Login")
+    login_btn = st.button("Login", type="primary")
 
     if login_btn:
         if username in USER_CREDENTIALS and USER_CREDENTIALS[username]["password"] == password:
@@ -77,6 +90,21 @@ def login_message(message):
             """,
             unsafe_allow_html=True
         )
+
+    
+    # Inject CSS for sidebar background
+    st.markdown(
+        """
+        <style>
+            /* Sidebar background */
+            section[data-testid="stSidebar"] {
+                background-color: #ecf0ee !important;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
     col1, col2 = st.columns([8, 1])  # Adjust ratios as needed
     
     with col1:
@@ -97,13 +125,17 @@ def login_message(message):
     st.caption(f"Last updated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | Logged in as **{st.session_state.username}** ({st.session_state.role})")
 
 def render_header():
-    st.markdown(
-        """
-        <div style="border-bottom:2px solid #2C3E50; padding-bottom:0px; margin-bottom:0px;">
-            <h2 style="color:#2C3E50; margin-top:-30px; margin-bottom:-10px; font-size:22px;">
-                SignaX by INOVIS
-            </h2>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    logo_path = os.path.join("assets", "signax-invovis-logo.jpg")  # adjust path
+
+    if os.path.exists(logo_path):
+        # Create a div-like layout with border
+        st.image(logo_path, width=180)  # adjust width as needed
+        st.markdown(
+            """
+            <div style="border-bottom:2px solid #2C3E50; padding-bottom:0px; margin-top:-10px;margin-bottom:-200px;">
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+    else:
+        st.warning(f"Logo not found: {logo_path}")

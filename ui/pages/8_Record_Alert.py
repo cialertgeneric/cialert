@@ -122,7 +122,7 @@ else:
 
             col1, col2 = st.columns([11, 1.2])
             with col1:
-                submitted = st.form_submit_button("Save Alert")
+                submitted = st.form_submit_button("Save Alert", type="primary")
                 if submitted:
                     # Validate all fields
                     required_fields = [
@@ -176,7 +176,7 @@ else:
         )
         with st.form("link_form", border=False, clear_on_submit=False):
             url_input = st.text_input("Enter article URL")
-            submitted_link = st.form_submit_button("Generate Alert")
+            submitted_link = st.form_submit_button("Generate Alert", type="primary")
             if submitted_link:
                 if not url_input.strip():
                     st.error("Please provide a valid URL.")
@@ -197,7 +197,7 @@ else:
         )
         with st.form("prompt_form", border=False, clear_on_submit=False):
             prompt_text = st.text_area("Enter your prompt for alert creation", height=160)
-            submitted_prompt = st.form_submit_button("Generate Alert")
+            submitted_prompt = st.form_submit_button("Generate Alert", type="primary")
             if submitted_prompt:
                 if not prompt_text.strip():
                     st.error("Please provide a prompt.")

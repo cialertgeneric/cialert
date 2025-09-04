@@ -41,7 +41,8 @@ def pdf_view(link):
             data=f,
             file_name=os.path.basename(link),
             mime="application/pdf",
-            icon=":material/download:"
+            icon=":material/download:",
+            type="primary"
         )
 
 # --- Sidebar Instructions ---

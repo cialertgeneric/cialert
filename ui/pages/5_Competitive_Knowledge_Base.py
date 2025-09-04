@@ -119,7 +119,7 @@ else:
         query = st.text_input("Enter your query here")
         top_k = st.slider("Number of chunks to retrieve", min_value=1, max_value=10, value=2)
 
-        if st.button("Retrieve"):
+        if st.button("Retrieve", type="primary"):
             if not query.strip():
                 st.warning("Please enter a query first.")
             else:
@@ -198,7 +198,7 @@ else:
             unsafe_allow_html=True
         )
 
-        if st.button("Retrieve"):
+        if st.button("Retrieve", type="primary"):
             logger.info(f"Retrieving entire content from knowledge base", extra=st.session_state.log_extra)
             result = get_full_knowledge_base()
             if not result:

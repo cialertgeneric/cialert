@@ -61,7 +61,7 @@ def show_dashboard():
     # --- Page config ---
     st.set_page_config(page_title="Executive CI Alerts Dashboard", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
     with st.container(height=1, border=False):
-        st_autorefresh(interval=10000, key="data_refresh")
+        st_autorefresh(interval=60000, key="data_refresh")
 
     #print("Loading Alerts")
     df = load_alerts()
@@ -74,17 +74,30 @@ def show_dashboard():
     st.markdown("""
         <style>
             .metric-box {
-                background-color: #EDEDED;
+                background-color: #eeeeee;
+                padding: 1.2rem;
+                border-radius: 12px;
+                text-align: center;
+                font-weight: 500;
+                color: #565656;
+                font-family: 'Aptos', sans-serif;
+            }
+            .metric-today-box {
+                background-color: #e6eae9;
                 padding: 1.2rem;
                 border-radius: 12px;
                 text-align: center;
                 font-weight: 600;
+                color: #44695b;
+                font-family: Aptos Semi Bold;
             }
             .alert-card {
-                background-color: #F5FCFF;
+                background-color: #f5f7f7;
                 padding: 1rem;
                 margin-bottom: 1rem;
-                border-left: 5px solid #1f77b4;
+                border-left: 5px solid #77738f;
+                color: #565656;
+                font-family: Aptos;
             }
             .alert-header {
                 font-size: 1.1rem;
@@ -93,21 +106,23 @@ def show_dashboard():
             }
             .tag {
                 display: inline-block;
-                background-color: #d9edf7;
-                color: #31708f;
+                background-color: #e6eae9;
+                color: #44695b;
                 padding: 2px 6px;
                 margin-right: 4px;
                 border-radius: 4px;
                 font-size: 0.8rem;
+                font-family: Aptos;
             }
             .risk-flag {
                 display: inline-block;
-                background-color: #f2dede;
-                color: #a94442;
+                background-color: #ececf0;
+                color: #494469;
                 padding: 2px 6px;
                 margin-right: 4px;
                 border-radius: 4px;
                 font-size: 0.8rem;
+                font-family: Aptos;
             }
         </style>
     """, unsafe_allow_html=True)
@@ -125,7 +140,7 @@ def show_dashboard():
     #     st.markdown(f"<div class='metric-box'>{avg_score}<br>Avg. Score</div>", unsafe_allow_html=True)
     with col4:
         today_count = len(df[df['date'] == date.today()])
-        st.markdown(f"<div class='metric-box'>{today_count}<br>Today</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-today-box'>{today_count}<br>Today</div>", unsafe_allow_html=True)
 
     st.divider()
 
@@ -196,7 +211,7 @@ def show_dashboard():
                     st.rerun()
     with col_button:
         if has_access("update_report"):
-            if st.button("Execute Alert Summary"):
+            if st.button("Execute Alert Summary", type="primary"):
                 # Save selected alerts in session state
                 st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
                 if not st.session_state.selected_alerts:
@@ -220,7 +235,7 @@ def show_dashboard():
                 <div class='alert-card'>
                     <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
                     <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Score:</b> {row['confidence_score']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
-                    <div style="margin-top: 0.5rem;"><b>Summary:</b> {row['summary']}
+                    <div style="margin-top: 0.5rem;color:#565656;"><b>Summary:</b> {row['summary']}
                     <a href="{row['url']}" target="_blank">Source</a></div>
                     <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
                 </div>
@@ -230,7 +245,7 @@ def show_dashboard():
                 <div class='alert-card'>
                     <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
                     <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
-                    <div style="margin-top: 0.5rem;"><b>Summary:</b> {row['summary']}
+                    <div style="margin-top: 0.5rem;color:#565656;"><b>Summary:</b> {row['summary']}
                     <a href="{row['url']}" target="_blank">Source</a></div>
                     <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
                 </div>
@@ -277,7 +292,7 @@ else:
             with col1:
                 st.write(f"**Selected {len(st.session_state.selected_alerts)} alert(s) for processing ...**")
             with col2:
-                execute_clicked = st.button("Generate Report", key="execute_alert")
+                execute_clicked = st.button("Generate Report", key="execute_alert", type="primary")
             with col3:
                 back_clicked = st.button("Back to Dashboard", key="back_alert")
 
@@ -385,5 +400,6 @@ else:
                         file_name=os.path.basename(pdf_path),
                         mime="application/pdf",
                         icon=":material/download:",
-                        on_click="ignore"
+                        on_click="ignore",
+                        type="primary"
                     )

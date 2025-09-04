@@ -21,8 +21,8 @@ enableCORS = true
 maxMessageSize = 200
 
 [theme]
-primaryColor = "#0B5394"
+primaryColor = "#77738f"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F5F7FA"
-textColor = "#333333"
-font = "sans serif"
+textColor = "#565656"
+font = "Aptos"

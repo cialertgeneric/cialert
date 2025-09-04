@@ -96,7 +96,7 @@ else:
 
 
         if can_edit:
-            if st.button("Save"):
+            if st.button("Save", type="primary"):
                 change_id = str(uuid.uuid4())
                 for _, row in edited_df.iterrows():
                     # Check if max_results exists and is not NaN before converting

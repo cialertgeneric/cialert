@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
@@ -39,13 +40,13 @@ You are a competitive intelligence analyst. Based on the following pharmaceutica
   "url": "string"
 }}]
 
-Article Information
+Article Information:
 
 Article List with title, summary, url in each record:
 {articles}
 
 
-Instructions
+Instructions:
 Use both the provided summary.
 Remove any duplicate article even though published on other news url.
 Output only a valid JSON object matching the schema above.
@@ -72,6 +73,10 @@ def get_formatted_date():
     formatted_date = now.strftime("%B %d, %Y").replace(" 0", " ")
     return formatted_date
 
+def clean_unicode(text):
+    # Remove non-printable characters
+    return re.sub(r'[\x00-\x1F\x7F]', '', text)
+
 def create_ci_alerts(state: CIWorkflowState) -> CIWorkflowState:
     alerts: List[CIAlert] = []
 
@@ -88,7 +93,9 @@ def create_ci_alerts(state: CIWorkflowState) -> CIWorkflowState:
         articles=state.articles
     )
 
-    print(prompt_text)
+    prompt_text = clean_unicode(prompt_text)
+
+    #print(prompt_text)
         
     try:
         response = client.chat.completions.create(
@@ -98,10 +105,11 @@ def create_ci_alerts(state: CIWorkflowState) -> CIWorkflowState:
                 {"role": "user", "content": prompt_text}
             ],
             temperature=0,
-            max_tokens=10000,
+            max_tokens=15000,
+            timeout=60
         )
         raw_output = response.choices[0].message.content.strip()
-        print(raw_output)
+        #print(raw_output)
         #alert_data = safe_parse_json(raw_output)
         #print(alert_data)
         

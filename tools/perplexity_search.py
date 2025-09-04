@@ -33,7 +33,7 @@ def build_jinja2_perplexity_prompt(alert_request: AlertRequest) -> str:
     """Render the template with dynamic values."""
     today = date.today().strftime("%Y-%m-%d")
     raw_prompt = get_prompt(name="search_ci_news")
-    print(raw_prompt)
+    #print(raw_prompt)
 
     template = Template(raw_prompt.content)
     return template.render(
@@ -153,7 +153,7 @@ Return ONLY valid JSON in the following format (no explanations, no markdown, no
     """
 
     user_prompt = build_jinja2_perplexity_prompt(alert_request=alert)
-    print(user_prompt)
+    #print(user_prompt)
 
     headers = {
         "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
@@ -181,7 +181,7 @@ Return ONLY valid JSON in the following format (no explanations, no markdown, no
         #print(content)
         #items = json.loads(content)
         for rank, item in enumerate(content, start=1):
-            print(item)
+            # print(item)
             link = item.get("url")
             if not link or not is_url_valid(link):
                 continue
@@ -202,9 +202,9 @@ Return ONLY valid JSON in the following format (no explanations, no markdown, no
     except Exception as e:
         print("Error parsing Perplexity output:", e)
 
-    for article in articles:
-        print("------------------")
-        print(article)
+    # for article in articles:
+    #     print("------------------")
+    #     print(article)
 
     return articles
 

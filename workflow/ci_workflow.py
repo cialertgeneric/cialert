@@ -33,17 +33,12 @@ def build_langgraph():
     return g.compile(checkpointer=InMemorySaver(), name="ci_graph")
 
 def execute_ci_workflow(alert_request: AlertRequest):
+    print(f"execute_ci_workflow {alert_request}")
     graph = build_langgraph()
-    # initial_state = CIWorkflowState(search_query=["Obesity drug", "Pfizer, Johnson & Johnson, Roche, Novartis, Merck & Co., Sanofi, GlaxoSmithKline, AstraZeneca, AbbVie, Bristol-Myers Squibb, Eli Lilly, Bayer, Gilead Sciences, Amgen, Moderna, Takeda, Novo Nordisk, Biogen, Regeneron Pharmaceuticals, CSL Limited"])
-    # req = AlertRequest(
-    #     topic="fibrosis bronchiectasis",
-    #     companies=["Insmed", "Bristol-Myers Squibb"],
-    #     #domains=["fda.gov", "clinicaltrials.gov"],
-    #     #classes=["pharma", "trial"],
-    #     max_results=20
-    # )
+
     initial_state = CIWorkflowState(alert_request=alert_request)
     thread_id = str(uuid.uuid4())
+    print(f"Invoking LangGraph : {thread_id}")
     result = graph.invoke(initial_state, config={"configurable": {"thread_id": thread_id}})
     db = CIAlertDB()
     print("--------##########--------------")

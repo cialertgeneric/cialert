@@ -79,7 +79,7 @@ else:
             col1, col2 = st.columns(2)
             with col1:
                 if st.session_state.edit_node:
-                    if st.button("Update"):
+                    if st.button("Update", type="primary"):
                         if not content.strip():
                             st.warning("Prompt content cannot be empty.")
                         else:
@@ -90,7 +90,7 @@ else:
                                 st.session_state.flash = "Update failed."
                             clear_form()
                 else:
-                    if st.button("Add Prompt"):
+                    if st.button("Add Prompt", type="primary"):
                         if not content.strip():
                             st.warning("Prompt content cannot be empty.")
                         elif prompt_exists(node):
@@ -126,7 +126,7 @@ else:
                 cols[0].write(f"**{p.name}**")
                 cols[1].markdown(f"```{p.content[:2000] + ('...' if len(p.content) > 2000 else '')}```")
                 
-                if cols[2].button("Edit", key=f"edit_{p.name}"):
+                if cols[2].button("Edit", key=f"edit_{p.name}", type="primary"):
                     st.session_state.edit_node = p.name
                     st.rerun()
                 if cols[3].button("Delete", key=f"del_{p.name}"):

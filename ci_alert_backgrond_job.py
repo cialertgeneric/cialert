@@ -1,7 +1,7 @@
 import time
 import sqlite3
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from model.ci_workflow_state import AlertRequest
 from workflow.ci_workflow import execute_ci_workflow
 
@@ -32,6 +32,7 @@ def convert_to_alert_request(row: pd.Series) -> AlertRequest:
         trial_phases=[tp.strip() for tp in str(row.get('trial_phases', '')).split(',') if tp.strip()],
         regions=[r.strip() for r in str(row.get('regions', '')).split(',') if r.strip()],
         event_types=[et.strip() for et in str(row.get('event_types', '')).split(',') if et.strip()],
+        change_id=str(row.get('change_id', '')),
     )
 
 def parse_frequency(freq: str) -> timedelta:
@@ -58,7 +59,7 @@ def main():
     while True:
         try:
             df = load_alert_configs()
-            now = datetime.utcnow()
+            now = datetime.now(timezone.utc)
             print(f"Checking configs at {now}")
 
             for topic, row in df.iterrows():
