@@ -5,6 +5,8 @@ from datetime import datetime, date
 import re
 from streamlit_autorefresh import st_autorefresh
 
+from PIL import Image
+
 import os,sys
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
@@ -84,7 +86,7 @@ def load_alerts():
 # -----------------------
 def show_dashboard():
     # --- Page config ---
-    st.set_page_config(page_title="SignaX by Inovis - Executive CI Alerts Dashboard", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+    st.set_page_config(page_title="SignaX by Inovis - Executive CI Alerts Dashboard", page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"), layout="wide", initial_sidebar_state="expanded")
     with st.container(height=1, border=False):
         st_autorefresh(interval=30000, key="data_refresh")
 
@@ -116,7 +118,8 @@ def show_dashboard():
                 font-weight: 500;
                 color: #565656;
                 font-family: Aptos;
-                font-size: 1 em
+                font-size: 1 em;
+                margin-top: -20px;
             }
             .metric-today-box {
                 background-color: #e6eae9;
@@ -136,7 +139,8 @@ def show_dashboard():
                 font-weight: 600;
                 color: #565656;
                 font-family: Aptos Semi Bold;
-                font-size: 2 em
+                font-size: 2 em;
+                margin-top: -20px;
             }
             .alert-card {
                 background-color: #f5f7f7;
@@ -235,7 +239,7 @@ def show_dashboard():
     with col_show:
         st.markdown(
             f"""
-            <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:10px;">
+            <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-top: -20px; margin-bottom:10px;">
                 Showing {len(filtered_df)} Alert(s)
             </h2>
             """,
@@ -312,10 +316,6 @@ def show_dashboard():
                                     st.rerun()
                 else:
                     st.caption("Multiple report selection not allowed, please unselect all the alert and select only one to generate report")
-
-    # Optional: show info about selected alerts
-    if selected_alerts:
-        st.info(f"{len(selected_alerts)} alert(s) selected.")
 
 # -----------------------
 # MAIN APP FLOW

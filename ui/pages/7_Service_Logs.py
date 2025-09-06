@@ -8,6 +8,8 @@ import os
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
+from PIL import Image
+
 from util.ui_roles import has_access
 from util.auth import login, login_message, render_header
 from util.ci_logger import get_logger
@@ -30,7 +32,7 @@ def read_last_lines(file_path, n=500):
 # -----------------------------
 # Main Streamlit app
 # -----------------------------
-st.set_page_config(page_title="SignaX by Inovis - Log Viewer", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="SignaX by Inovis - Log Viewer", layout="wide", page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"), initial_sidebar_state="expanded")
 render_header()
 
 if "logged_in" not in st.session_state or not st.session_state.logged_in:

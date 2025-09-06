@@ -4,6 +4,9 @@ import os
 
 import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+
+from PIL import Image
+
 from db.ci_report_store import get_reports, init_db
 from util.ui_roles import has_access
 from util.auth import login, login_message, render_header
@@ -13,7 +16,7 @@ from util.ci_logger import get_logger
 init_db()
 logger = get_logger(app_module="reports", app_logger="ci_ui_apps", log_file="logs/ci_ui_app.log")
 
-st.set_page_config(page_title="SignaX by Inovis - CI Reports", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="SignaX by Inovis - CI Reports", page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"), layout="wide", initial_sidebar_state="expanded")
 render_header()
 
 st.session_state.page = "ci_report"

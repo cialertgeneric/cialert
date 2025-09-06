@@ -5,6 +5,8 @@ from datetime import datetime
 # Add project root
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
+from PIL import Image
+
 from util.ci_logger import get_logger
 from util.auth import login, login_message,render_header
 
@@ -15,7 +17,7 @@ logger = get_logger(app_module="usage", app_logger="ci_ui_apps", log_file="logs/
 # -------------------------
 st.set_page_config(
     page_title="SignaX by Inovis - Portal Usage",
-    page_icon="📖",
+    page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"),
     layout="wide",
     initial_sidebar_state="expanded"
 )

@@ -5,6 +5,8 @@ from datetime import datetime
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
+from PIL import Image
+
 import streamlit as st
 from db.ci_alert_db import CIAlertDB
 from util.ui_roles import has_access
@@ -17,7 +19,7 @@ from workflow.ci_link_workflow import execute_ci_link_workflow
 # --- Page setup ---
 st.set_page_config(
     page_title="SignaX by Inovis - Alert Management", 
-    page_icon="🅲🅸", 
+    page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"), 
     layout="wide", 
     initial_sidebar_state="expanded"
 )

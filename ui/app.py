@@ -1,6 +1,8 @@
 import streamlit as st
 import os, sys
 
+from PIL import Image
+
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
@@ -17,7 +19,7 @@ logger = get_logger(
 # --- Streamlit Page Config ---
 st.set_page_config(
     page_title="SignaX by INOVIS",
-    page_icon="favicon.png",
+    page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"),
     layout="wide",
     initial_sidebar_state="expanded"
 )

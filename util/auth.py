@@ -2,6 +2,8 @@
 import streamlit as st
 from datetime import datetime, date
 
+from PIL import Image
+
 import os,sys
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
@@ -24,7 +26,7 @@ def login(margin=-20):
     """
     st.set_page_config(
         page_title="SignaX by Inovis - Portal Login", 
-        page_icon="🅲🅸", 
+        page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"),
         layout="wide", 
         initial_sidebar_state="expanded"
     )

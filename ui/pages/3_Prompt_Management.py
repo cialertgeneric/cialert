@@ -4,6 +4,8 @@ import os
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
+from PIL import Image
+
 import streamlit as st
 from db.prompt_db import (
     init_db, add_prompt, get_prompts, get_prompt,
@@ -17,7 +19,7 @@ from util.ci_logger import get_logger
 NODE_OPTIONS = ["summarize_news_article", "refine_ci_report", "generate_ci_report", "search_ci_news"]
 
 # --- Page setup ---
-st.set_page_config(page_title="SignaX by Inovis - Prompt Configuration", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="SignaX by Inovis - Prompt Configuration", page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"), layout="wide", initial_sidebar_state="expanded")
 render_header()
 
 st.session_state.page = "ci_prompt"

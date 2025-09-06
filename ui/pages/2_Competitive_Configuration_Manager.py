@@ -3,6 +3,8 @@ import sys
 import math
 import uuid
 
+from PIL import Image
+
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
@@ -17,7 +19,7 @@ from util.ci_logger import get_logger
 # Check access for editing
 can_edit = has_access("config_manager")
 
-st.set_page_config(page_title="SignaX by Inovis - Configuration", menu_items={}, page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="SignaX by Inovis - Configuration", menu_items={}, page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"), layout="wide", initial_sidebar_state="expanded")
 logger = get_logger(app_module="configuration manager", app_logger="ci_ui_apps", log_file="logs/ci_ui_app.log")
 
 render_header()

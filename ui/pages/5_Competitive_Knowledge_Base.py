@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
+from PIL import Image
+
 from util.rag_utils import add_document, retrieve, delete_document, collection, list_documents, get_full_knowledge_base
 from util.ui_roles import has_access
 from util.auth import login, login_message,render_header
@@ -15,7 +17,7 @@ from util.ci_logger import get_logger
 # -------------------------
 st.set_page_config(
     page_title="SignaX by Inovis - Knowledge Base",
-    page_icon="🅲🅸",
+    page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"),
     layout="wide",
     initial_sidebar_state="expanded"
 )
