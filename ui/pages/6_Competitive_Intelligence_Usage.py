@@ -14,7 +14,7 @@ logger = get_logger(app_module="usage", app_logger="ci_ui_apps", log_file="logs/
 # PAGE CONFIG
 # -------------------------
 st.set_page_config(
-    page_title="How to Use CI Alerts Portal",
+    page_title="SignaX by Inovis - Portal Usage",
     page_icon="📖",
     layout="wide",
     initial_sidebar_state="expanded"

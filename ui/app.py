@@ -1,40 +1,85 @@
 import streamlit as st
-import os,sys
+import os, sys
+
 # Add project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
-from model.ci_workflow_state import AlertSummaryConfig
-from workflow.ci_alert_report import execute_ci_report_workflow
-from db.ci_alert_db import CIAlertDB
-from db.prompt_db import get_prompt
 from util.auth import login, login_message, render_header
 from util.ui_roles import has_access
 from util.ci_logger import get_logger
 
-logger = get_logger(app_module="home", app_logger="ci_ui_apps", log_file="logs/ci_ui_app.log")
+logger = get_logger(
+    app_module="home",
+    app_logger="ci_ui_apps",
+    log_file="logs/ci_ui_app.log"
+)
 
+# --- Streamlit Page Config ---
 st.set_page_config(
     page_title="SignaX by INOVIS",
     page_icon="favicon.png",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-sidebar_logo = ":material/notification_important: CI Alert System"
+def logout():
+    """Clear login state and rerun the app."""
+    st.session_state.logged_in = False
+    st.session_state.show_sidebar = False
+    st.rerun()
 
-st.logo(
-    image="INOVIS-logo-alone-2025.jpg", # The main logo shown in the sidebar
-    link="https://cialert.aiagentasservice.com",
-    size="large"
-)
-pg = st.navigation([
-        st.Page("pages/1_Competitive_Intellegence_Dashboard.py", title="Dashboard", icon=":material/home:"),
-        st.Page("pages/2_Competitive_Configuration_Manager.py", title="SignaX Configuration", icon=":material/tune:"),
-        st.Page("pages/3_Prompt_Management.py", title="Prompt", icon=":material/call_to_action:"),
-        st.Page("pages/4_Competitive_intelligence_Report.py", title="Report", icon=":material/picture_as_pdf:"),
-        st.Page("pages/5_Competitive_Knowledge_Base.py", title="Knowledge Base", icon=":material/library_books:"),
-        st.Page("pages/6_Competitive_Intelligence_Usage.py", title="Help", icon=":material/data_usage:"),
-        st.Page("pages/7_Service_Logs.py", title="Monitoring", icon=":material/monitoring:"),
-        st.Page("pages/8_Record_Alert.py", title="Record Alert", icon=":material/assistant:"),
-    ])
+def render_logout_button():
+    """Show logout button in sidebar (or header)."""
+    if st.sidebar.button("Logout", type="primary"):
+        logout()
 
-pg.run()
+# --- Login handling ---
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
 
+if not st.session_state.logged_in:
+    logger.info("User prompted for authentication", extra=st.session_state.get("log_extra", {}))
+    # --- Render Header ---
+    render_header()
+    st.markdown(
+        """
+        <style>
+        [data-testid="stSidebar"] {display: none;}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+    login()
+else:
+    # --- Sidebar Logo ---
+    st.logo(
+        image="assets/INOVIS-logo-alone-2025.svg",  # shown in sidebar
+        link="https://cialert.aiagentasservice.com",
+        size="large"
+    )
+
+    #render_logout_button()
+
+    # --- Optional login message ---
+    #login_message(message="Welcome to CI Alert System")
+
+    # --- Navigation Pages ---
+
+    pg = st.navigation({
+        "Insights": [
+            st.Page("pages/1_Competitive_Intellegence_Dashboard.py", title="Dashboard", icon=":material/home:"),
+            st.Page("pages/4_Competitive_intelligence_Report.py", title="Reports", icon=":material/picture_as_pdf:"),
+            st.Page("pages/8_Record_Alert.py", title="Add News Alert", icon=":material/notification_add:"),
+            st.Page("pages/6_Competitive_Intelligence_Usage.py", title="Help", icon=":material/help:")
+        ],
+        "SignaX Setup": [
+            st.Page("pages/2_Competitive_Configuration_Manager.py", title="Configuration", icon=":material/tune:"),
+            st.Page("pages/3_Prompt_Management.py", title="Prompt (Admin Only)", icon=":material/call_to_action:"),
+            st.Page("pages/7_Service_Logs.py", title="Log View", icon=":material/monitoring:"),
+            st.Page("pages/5_Competitive_Knowledge_Base.py", title="Knowledge Base", icon=":material/library_books:")
+        ]
+    })
+
+    # --- Run selected page ---
+    pg.run()

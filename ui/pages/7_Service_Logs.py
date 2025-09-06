@@ -30,7 +30,7 @@ def read_last_lines(file_path, n=500):
 # -----------------------------
 # Main Streamlit app
 # -----------------------------
-st.set_page_config(page_title="Log Viewer", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="SignaX by Inovis - Log Viewer", layout="wide", initial_sidebar_state="expanded")
 render_header()
 
 if "logged_in" not in st.session_state or not st.session_state.logged_in:

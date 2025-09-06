@@ -13,7 +13,7 @@ from util.ci_logger import get_logger
 init_db()
 logger = get_logger(app_module="reports", app_logger="ci_ui_apps", log_file="logs/ci_ui_app.log")
 
-st.set_page_config(page_title="Executive CI Reports", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="SignaX by Inovis - CI Reports", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
 render_header()
 
 st.session_state.page = "ci_report"

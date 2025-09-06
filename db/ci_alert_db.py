@@ -105,7 +105,8 @@ class CIAlertDB:
     def delete_alert(self, date: str, company: str, item: str):
         """Delete alert by primary key."""
         date_object = datetime.strptime(str(date), '%Y-%m-%d')
-        formatted_date = date_object.strftime('%B %d, %Y')
+        formatted_date = date_object.strftime('%B %-d, %Y')
+        print(formatted_date, company, item)
         print(self.get_alert_list(formatted_date, company, item))
         self.conn.execute("""
         DELETE FROM ci_alerts

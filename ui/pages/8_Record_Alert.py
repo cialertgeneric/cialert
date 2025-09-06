@@ -11,9 +11,12 @@ from util.ui_roles import has_access
 from util.auth import login, login_message, render_header
 from util.ci_logger import get_logger
 
+from model.ci_workflow_state import NewsArticle
+from workflow.ci_link_workflow import execute_ci_link_workflow
+
 # --- Page setup ---
 st.set_page_config(
-    page_title="CI Alert Manager", 
+    page_title="SignaX by Inovis - Alert Management", 
     page_icon="🅲🅸", 
     layout="wide", 
     initial_sidebar_state="expanded"
@@ -28,6 +31,30 @@ logger = get_logger(
     app_logger="ci_ui_apps", 
     log_file="logs/ci_ui_app.log"
 )
+
+def run_workflow_with_url(url: str):
+    # Today's date in YYYY-MM-DD format
+    today_str = datetime.today().strftime("%Y-%m-%d")
+
+    # Create a dummy NewsArticle object with minimal fields
+    article = NewsArticle(
+        title="Sample Article from URL",   # Placeholder title (could scrape later)
+        url=url,
+        published_at=today_str,
+        source="manual_input",
+        summary="Placeholder summary text.",   # Required field
+        company_mentions=[]                    # Leave empty for now
+    )
+
+    # Call the workflow with a list containing just this article
+    print(f"[INFO] Running workflow for article URL: {url}")
+    result = execute_ci_link_workflow([article])
+
+    # Show the workflow result
+    print("[INFO] Workflow completed. Result:")
+    print(result)
+
+    return result
 
 # --- Session state defaults ---
 if "edit_alert" not in st.session_state:
@@ -49,7 +76,7 @@ else:
     # --- Selection field for input method ---
     method = st.selectbox(
         "Select method to add CI Alert",  # leave label empty since we styled it manually
-        ["Add CI Alert manually", "Add CI Alert using link", "Add CI Alert using prompt"]
+        ["Add CI Alert using link", "Add CI Alert using prompt", "Add CI Alert manually"]
     )
 
     # --- Conditional UI rendering ---
@@ -181,7 +208,12 @@ else:
                 if not url_input.strip():
                     st.error("Please provide a valid URL.")
                 else:
-                    st.success(f"The feature implementation in progress, please wait for few days ...")
+                    with st.status("Alert creation in progress ...", expanded=True) as status:
+                        result = run_workflow_with_url(url_input.strip())
+                        # st.json(result)
+                        st.text(result.get("extracted_alerts", []))
+                        status.update(label="Alert creation completed - Use Dashboard page to view the alert", state="complete")
+                    
 
     # -------------------------
     # Add CI Alert using prompt

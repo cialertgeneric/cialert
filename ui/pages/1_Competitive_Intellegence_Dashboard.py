@@ -7,7 +7,7 @@ from streamlit_autorefresh import st_autorefresh
 
 import os,sys
 # Add project root to sys.path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
 from model.ci_workflow_state import AlertSummaryConfig
 from workflow.ci_alert_report import execute_ci_report_workflow
@@ -16,6 +16,32 @@ from db.prompt_db import get_prompt
 from util.auth import login, login_message, render_header
 from util.ui_roles import has_access
 from util.ci_logger import get_logger
+
+from urllib.parse import urlparse
+
+def extract_domain(url: str) -> str:
+    """
+    Extract the domain name from a URL (without 'www').
+    Handles URLs with or without http/https.
+    
+    Examples:
+        https://www.curetoday.com/view/... -> curetoday.com
+        http://example.org/page          -> example.org
+        www.sub.domain.co.uk/page        -> sub.domain.co.uk
+        curetoday.com/no-www             -> curetoday.com
+    """
+    # Ensure URL starts with http:// or https://
+    if not url.lower().startswith(("http://", "https://")):
+        url = "http://" + url
+
+    parsed_url = urlparse(url)
+    domain = parsed_url.netloc.lower()  # Extract hostname (domain + optional subdomains)
+
+    # Remove "www." prefix if present
+    if domain.startswith("www."):
+        domain = domain[4:]
+    
+    return domain
 
 db = CIAlertDB()
 
@@ -43,7 +69,7 @@ DB_PATH = "data/ci_alerts.db"
 @st.cache_data(ttl=60)
 def load_alerts():
     conn = sqlite3.connect(DB_PATH)
-    df = pd.read_sql_query("SELECT * FROM ci_alerts ORDER BY date DESC", conn)
+    df = pd.read_sql_query("SELECT * FROM ci_alerts ORDER BY date, confidence_score DESC", conn)
     conn.close()
 
     if not df.empty:
@@ -53,15 +79,14 @@ def load_alerts():
         df['date'] = pd.to_datetime(df['date']).dt.date
     return df
 
-
 # -----------------------
 # DASHBOARD
 # -----------------------
 def show_dashboard():
     # --- Page config ---
-    st.set_page_config(page_title="Executive CI Alerts Dashboard", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+    st.set_page_config(page_title="SignaX by Inovis - Executive CI Alerts Dashboard", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
     with st.container(height=1, border=False):
-        st_autorefresh(interval=60000, key="data_refresh")
+        st_autorefresh(interval=30000, key="data_refresh")
 
     #print("Loading Alerts")
     df = load_alerts()
@@ -78,18 +103,40 @@ def show_dashboard():
                 padding: 1.2rem;
                 border-radius: 12px;
                 text-align: center;
+                font-weight: 400;
+                color: #565656;
+                font-family: Aptos;
+                font-size: 1 em;
+            }
+            .metric-box-number {
+                background-color: #eeeeee;
+                padding: 1.2rem;
+                border-radius: 12px;
+                text-align: center;
                 font-weight: 500;
                 color: #565656;
-                font-family: 'Aptos', sans-serif;
+                font-family: Aptos;
+                font-size: 1 em
             }
             .metric-today-box {
                 background-color: #e6eae9;
                 padding: 1.2rem;
                 border-radius: 12px;
                 text-align: center;
+                font-weight: 400;
+                color: #565656;
+                font-family: Aptos;
+                font-size: 1 em
+            }
+            .metric-today-box-number {
+                background-color: #e6eae9;
+                padding: 1.2rem;
+                border-radius: 12px;
+                text-align: center;
                 font-weight: 600;
-                color: #44695b;
+                color: #565656;
                 font-family: Aptos Semi Bold;
+                font-size: 2 em
             }
             .alert-card {
                 background-color: #f5f7f7;
@@ -130,17 +177,17 @@ def show_dashboard():
     # --- Metrics Header ---
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.markdown(f"<div class='metric-box'>{len(df)}<br>Total Alerts</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-box-number'>{len(df)}<br class='metric-box'>Total Alerts</div>", unsafe_allow_html=True)
     with col2:
-        st.markdown(f"<div class='metric-box'>{df['company'].nunique()}<br>Companies</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-box-number'>{df['company'].nunique()}<br class='metric-box'>Companies</div>", unsafe_allow_html=True)
     with col3:
-        st.markdown(f"<div class='metric-box'>{df['category'].nunique()}<br>Categories</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-box-number'>{df['category'].nunique()}<br style='font-weight: 400;'>Categories</br></div>", unsafe_allow_html=True)
     # with col4:
     #     avg_score = round(df['confidence_score'].mean(), 2)
     #     st.markdown(f"<div class='metric-box'>{avg_score}<br>Avg. Score</div>", unsafe_allow_html=True)
     with col4:
         today_count = len(df[df['date'] == date.today()])
-        st.markdown(f"<div class='metric-today-box'>{today_count}<br>Today</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='metric-today-box-number'>{today_count}<br style='font-weight: 100;'>Today</div>", unsafe_allow_html=True)
 
     st.divider()
 
@@ -154,6 +201,9 @@ def show_dashboard():
             """,
             unsafe_allow_html=True
         )
+        order_columns = ["date", "confidence_score", "company", "category", "item"]  # Add more if needed
+        order_by = st.multiselect("Order By Columns", order_columns, default=["date"])
+        order_asc = st.checkbox("Ascending Order", value=False)
         company_filter = st.multiselect("Company", sorted(df["company"].unique()))
         item_filter = st.multiselect("Item", sorted(df["item"].unique()))
         category_filter = st.multiselect("Category", sorted(df["category"].unique()))
@@ -162,11 +212,13 @@ def show_dashboard():
             min_score = st.slider("Min Confidence Score", 0.0, 10.0, 1.0, 0.1)
         max_results = st.slider("Max Results", 10, 200, 100, step=10)
         from_date = st.date_input("From Date", value=df['date'].max())
-        to_date = st.date_input("To Date", value=df['date'].max())
+        to_date = st.date_input("To Date", value=date.today())
 
     # --- Apply filters ---
     filtered_df = df.copy()
     filtered_df = filtered_df[(filtered_df['date'] >= from_date) & (filtered_df['date'] <= to_date)]
+    if order_by:
+        filtered_df = filtered_df.sort_values(by=order_by, ascending=order_asc)
     if company_filter:
         filtered_df = filtered_df[filtered_df["company"].isin(company_filter)]
     if item_filter:
@@ -189,38 +241,6 @@ def show_dashboard():
             """,
             unsafe_allow_html=True
         )
-    with col_delete:
-        if has_access("update_report"):
-            if st.button("Delete Report"):
-                # Save selected alerts in session state
-                st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
-                if not st.session_state.selected_alerts:
-                    st.warning("No alerts selected for execution.")
-                else:
-                    # Delete selected reports
-                    for row in st.session_state.selected_alerts:
-                        #print(row["date"], row["company"], row["item"])
-                        db.delete_alert(row["date"], row["company"], row["item"])
-
-                    # 🚨 Clear cached dataframe and rerun
-                    load_alerts.clear()
-                    # ✅ Reset checkbox selections
-                    for i in range(len(filtered_df)):
-                        st.session_state[f"alert_{i}"] = False
-                    st.success("Selected alerts deleted successfully")
-                    st.rerun()
-    with col_button:
-        if has_access("update_report"):
-            if st.button("Execute Alert Summary", type="primary"):
-                # Save selected alerts in session state
-                st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
-                if not st.session_state.selected_alerts:
-                    st.warning("No alerts selected for execution.")
-                else:
-                    # Navigate to summary page
-                    logger.info("Alert has been selected for report generation", extra=st.session_state.log_extra)
-                    st.session_state.page = "alert_summary"
-                    st.rerun()
 
     selected_alerts = []  # List to store selected alerts
 
@@ -236,7 +256,7 @@ def show_dashboard():
                     <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
                     <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Score:</b> {row['confidence_score']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
                     <div style="margin-top: 0.5rem;color:#565656;"><b>Summary:</b> {row['summary']}
-                    <a href="{row['url']}" target="_blank">Source</a></div>
+                    <a href="{row['url']}" target="_blank">{extract_domain(row['url'])}</a></div>
                     <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -246,15 +266,52 @@ def show_dashboard():
                     <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
                     <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
                     <div style="margin-top: 0.5rem;color:#565656;"><b>Summary:</b> {row['summary']}
-                    <a href="{row['url']}" target="_blank">Source</a></div>
+                    <a href="{row['url']}" target="_blank">{extract_domain(row['url'])}</a></div>
                     <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
                 </div>
                 """, unsafe_allow_html=True)
 
             # Checkbox to select this alert
-            checked = st.checkbox("Select this alert", key=f"alert_{i}")
+            checked = st.checkbox("Select this alert to generate report", key=f"alert_{i}")
             if checked:
                 selected_alerts.append(row)
+                select_list = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                if len(select_list) == 1:
+                    col_button, col_delete, col_blank  = st.columns([3.5, 3.1, 12])
+                    with col_button:
+                        if has_access("update_report"):
+                            if st.button("Execute Alert Summary", width="stretch", type="primary"):
+                                # Save selected alerts in session state
+                                st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                                if not st.session_state.selected_alerts:
+                                    st.warning("No alerts selected for execution.")
+                                else:
+                                    # Navigate to summary page
+                                    logger.info("Alert has been selected for report generation", extra=st.session_state.log_extra)
+                                    st.session_state.page = "alert_summary"
+                                    st.rerun()
+                    with col_delete:
+                        if has_access("update_report"):
+                            if st.button("Delete Report"):
+                                # Save selected alerts in session state
+                                st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                                if not st.session_state.selected_alerts:
+                                    st.warning("No alerts selected for execution.")
+                                else:
+                                    # Delete selected reports
+                                    for row in st.session_state.selected_alerts:
+                                        print(row["date"], row["company"], row["item"])
+                                        db.delete_alert(row["date"], row["company"], row["item"])
+
+                                    # Clear cached dataframe and rerun
+                                    load_alerts.clear()
+                                    # Reset checkbox selections
+                                    for i in range(len(filtered_df)):
+                                        st.session_state[f"alert_{i}"] = False
+                                    st.success("Selected alerts deleted successfully")
+                                    st.rerun()
+                else:
+                    st.caption("Multiple report selection not allowed, please unselect all the alert and select only one to generate report")
 
     # Optional: show info about selected alerts
     if selected_alerts:
@@ -307,7 +364,7 @@ else:
                         <div class='alert-header'>{alert['company']} – <b>{alert['item']}</b> <i>({alert['item_class']})</i></div>
                         <div><b>Date:</b> {alert['date']} | <b>Category:</b> {alert['category']} | <b>Score:</b> {alert['confidence_score']} | <b>Event(s):</b> {', '.join(alert['event_type'])}</div>
                         <div style="margin-top: 0.5rem;"><b>Summary:</b> {alert['summary']}
-                        <a href="{alert['url']}" target="_blank">Source</a></div>
+                        <a href="{alert['url']}" target="_blank">{extract_domain(alert['url'])}</a></div>
                         <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
                     </div>
                     """, unsafe_allow_html=True)

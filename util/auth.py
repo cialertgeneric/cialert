@@ -18,12 +18,12 @@ USER_CREDENTIALS = {
 }
 
 
-def login(margin=20):
+def login(margin=-20):
     """
     Display login form and store login state in st.session_state.
     """
     st.set_page_config(
-        page_title="SignaX by Inovis", 
+        page_title="SignaX by Inovis - Portal Login", 
         page_icon="🅲🅸", 
         layout="wide", 
         initial_sidebar_state="expanded"
@@ -82,15 +82,6 @@ def login_message(message):
     """
     Adds a logout button in the sidebar and clears session state.
     """
-    # --- Title ---
-    st.markdown(
-            """
-            <div style="margin-top:10px;">
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
     
     # Inject CSS for sidebar background
     st.markdown(
@@ -99,40 +90,73 @@ def login_message(message):
             /* Sidebar background */
             section[data-testid="stSidebar"] {
                 background-color: #ecf0ee !important;
+                font-family: Aptos;
+                font-weight: 600;
             }
         </style>
         """,
         unsafe_allow_html=True
     )
+    st.markdown(
+        """
+        <style>
+        /* Robust sidebar active menu highlight */
+        [data-testid="stSidebarNav"] [aria-current="page"] {
+            background-color: #d0d9d6 !important;
+            border-radius: 8px;
+            padding-left: 8px;
+            padding-right: 8px;
+        }
 
+        /* Optional: change font color of active menu item */
+        [data-testid="stSidebarNav"] [aria-current="page"] * {
+            color: #2C3E50 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        """
+        <style>
+        div.stButton > button {
+            white-space: nowrap;     /* prevent text wrapping */
+            overflow: hidden;        /* hide overflow if too long */
+            text-overflow: ellipsis; /* add "..." if it overflows */
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
     col1, col2 = st.columns([8, 1])  # Adjust ratios as needed
     
     with col1:
         st.markdown(
             f"""
-            <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-bottom:5px;">
+            <h2 style="text-align:left; color:#2C3E50; font-size:18px; margin-top:-40px; margin-bottom:-100px;">
                 {message}
             </h2>
             """,
             unsafe_allow_html=True
         )
+        st.caption(f"Last updated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | Logged in as **{st.session_state.username}** ({st.session_state.role})")
 
     with col2:
         if st.button("Logout"):
             st.session_state.clear()
             st.rerun()
 
-    st.caption(f"Last updated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | Logged in as **{st.session_state.username}** ({st.session_state.role})")
-
+    
 def render_header():
-    logo_path = os.path.join("assets", "signax-invovis-logo.jpg")  # adjust path
+    logo_path = os.path.join("assets", "logo-2025-SignaX-INOVIS.svg")  # adjust path
 
     if os.path.exists(logo_path):
         # Create a div-like layout with border
-        st.image(logo_path, width=180)  # adjust width as needed
+        st.image(logo_path, width=140)  # adjust width as needed
         st.markdown(
             """
-            <div style="border-bottom:2px solid #2C3E50; padding-bottom:0px; margin-top:-10px;margin-bottom:-200px;">
+            <div style="border-bottom:1px solid #2C3E50; padding-bottom:-60px; margin-top:-15px;margin-bottom:-400px;">
             </div>
             """,
             unsafe_allow_html=True

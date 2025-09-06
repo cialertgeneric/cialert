@@ -14,7 +14,7 @@ from util.ci_logger import get_logger
 # STREAMLIT PAGE CONFIG
 # -------------------------
 st.set_page_config(
-    page_title="CI Internal KB",
+    page_title="SignaX by Inovis - Knowledge Base",
     page_icon="🅲🅸",
     layout="wide",
     initial_sidebar_state="expanded"

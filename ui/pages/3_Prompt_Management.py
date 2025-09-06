@@ -17,7 +17,7 @@ from util.ci_logger import get_logger
 NODE_OPTIONS = ["summarize_news_article", "refine_ci_report", "generate_ci_report", "search_ci_news"]
 
 # --- Page setup ---
-st.set_page_config(page_title="Prompt Editor", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="SignaX by Inovis - Prompt Configuration", page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
 render_header()
 
 st.session_state.page = "ci_prompt"

@@ -17,7 +17,7 @@ from util.ci_logger import get_logger
 # Check access for editing
 can_edit = has_access("config_manager")
 
-st.set_page_config(page_title="Alert Config Manager", menu_items={}, page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="SignaX by Inovis - Configuration", menu_items={}, page_icon="🅲🅸", layout="wide", initial_sidebar_state="expanded")
 logger = get_logger(app_module="configuration manager", app_logger="ci_ui_apps", log_file="logs/ci_ui_app.log")
 
 render_header()

@@ -43,6 +43,9 @@ def build_jinja2_perplexity_prompt(alert_request: AlertRequest) -> str:
         indications=", ".join(alert_request.indications) if alert_request.indications else "N/A",
         trial_phases=", ".join(alert_request.trial_phases) if alert_request.trial_phases else "N/A",
         event_types=", ".join(alert_request.event_types) if alert_request.event_types else "N/A",
+        domains=", ".join(alert_request.domains) if alert_request.domains else "N/A",
+        classes=", ".join(alert_request.classes) if alert_request.classes else "N/A",
+        regions=", ".join(alert_request.regions) if alert_request.regions else "N/A",
         today=today,
         max_results=alert_request.max_results or 10,
     )
