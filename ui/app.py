@@ -35,6 +35,16 @@ def render_logout_button():
     if st.sidebar.button("Logout", type="primary"):
         logout()
 
+def create_setup_list():
+    setup_list = []
+    setup_list.append(st.Page("pages/2_Competitive_Configuration_Manager.py", title="Configuration", icon=":material/tune:"))
+    if has_access("config_prompt"):
+        setup_list.append(st.Page("pages/3_Prompt_Management.py", title="Prompt", icon=":material/call_to_action:"))
+    setup_list.append(st.Page("pages/7_Service_Logs.py", title="Log View", icon=":material/monitoring:"))
+    setup_list.append(st.Page("pages/5_Competitive_Knowledge_Base.py", title="Knowledge Base", icon=":material/library_books:"))
+
+    return setup_list
+
 # --- Login handling ---
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -75,12 +85,7 @@ else:
             st.Page("pages/8_Record_Alert.py", title="Add News Alert", icon=":material/notification_add:"),
             st.Page("pages/6_Competitive_Intelligence_Usage.py", title="Help", icon=":material/help:")
         ],
-        "SignaX Setup": [
-            st.Page("pages/2_Competitive_Configuration_Manager.py", title="Configuration", icon=":material/tune:"),
-            st.Page("pages/3_Prompt_Management.py", title="Prompt (Admin Only)", icon=":material/call_to_action:"),
-            st.Page("pages/7_Service_Logs.py", title="Log View", icon=":material/monitoring:"),
-            st.Page("pages/5_Competitive_Knowledge_Base.py", title="Knowledge Base", icon=":material/library_books:")
-        ]
+        "SignaX Setup": create_setup_list()
     })
 
     # --- Run selected page ---

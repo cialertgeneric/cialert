@@ -279,43 +279,46 @@ def show_dashboard():
             checked = st.checkbox("Select this alert to generate report", key=f"alert_{i}")
             if checked:
                 selected_alerts.append(row)
-                select_list = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
-                if len(select_list) == 1:
-                    col_button, col_delete, col_blank  = st.columns([3.5, 3.1, 12])
-                    with col_button:
-                        if has_access("update_report"):
-                            if st.button("Execute Alert Summary", width="stretch", type="primary"):
-                                # Save selected alerts in session state
-                                st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
-                                if not st.session_state.selected_alerts:
-                                    st.warning("No alerts selected for execution.")
-                                else:
-                                    # Navigate to summary page
-                                    logger.info("Alert has been selected for report generation", extra=st.session_state.log_extra)
-                                    st.session_state.page = "alert_summary"
-                                    st.rerun()
-                    with col_delete:
-                        if has_access("update_report"):
-                            if st.button("Delete Report"):
-                                # Save selected alerts in session state
-                                st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
-                                if not st.session_state.selected_alerts:
-                                    st.warning("No alerts selected for execution.")
-                                else:
-                                    # Delete selected reports
-                                    for row in st.session_state.selected_alerts:
-                                        print(row["date"], row["company"], row["item"])
-                                        db.delete_alert(row["date"], row["company"], row["item"])
+                if has_access("update_report"):
+                    select_list = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                    if len(select_list) == 1:
+                        col_button, col_delete, col_blank  = st.columns([3.5, 3.1, 12])
+                        with col_button:
+                            if has_access("update_report"):
+                                if st.button("Execute Alert Summary", width="stretch", type="primary"):
+                                    # Save selected alerts in session state
+                                    st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                                    if not st.session_state.selected_alerts:
+                                        st.warning("No alerts selected for execution.")
+                                    else:
+                                        # Navigate to summary page
+                                        logger.info("Alert has been selected for report generation", extra=st.session_state.log_extra)
+                                        st.session_state.page = "alert_summary"
+                                        st.rerun()
+                        with col_delete:
+                            if has_access("update_report"):
+                                if st.button("Delete Report"):
+                                    # Save selected alerts in session state
+                                    st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                                    if not st.session_state.selected_alerts:
+                                        st.warning("No alerts selected for execution.")
+                                    else:
+                                        # Delete selected reports
+                                        for row in st.session_state.selected_alerts:
+                                            print(row["date"], row["company"], row["item"])
+                                            db.delete_alert(row["date"], row["company"], row["item"])
 
-                                    # Clear cached dataframe and rerun
-                                    load_alerts.clear()
-                                    # Reset checkbox selections
-                                    for i in range(len(filtered_df)):
-                                        st.session_state[f"alert_{i}"] = False
-                                    st.success("Selected alerts deleted successfully")
-                                    st.rerun()
+                                        # Clear cached dataframe and rerun
+                                        load_alerts.clear()
+                                        # Reset checkbox selections
+                                        for i in range(len(filtered_df)):
+                                            st.session_state[f"alert_{i}"] = False
+                                        st.success("Selected alerts deleted successfully")
+                                        st.rerun()
+                    else:
+                        st.caption("Multiple report selection not allowed, please unselect all the alert and select only one to generate report")
                 else:
-                    st.caption("Multiple report selection not allowed, please unselect all the alert and select only one to generate report")
+                    st.caption("Access Restricted - This page contains content that is available only to users with the config role. Please contact your system administrator if you believe you should have access.")
 
 # -----------------------
 # MAIN APP FLOW
