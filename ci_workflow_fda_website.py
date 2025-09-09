@@ -10,6 +10,8 @@ import zipfile
 import pandas as pd
 import re
 from bs4 import BeautifulSoup
+import pickle
+import argparse
 
 from model.ci_workflow_state import CIAlert
 from db.ci_alert_db import CIAlertDB
@@ -18,6 +20,17 @@ from db.ci_alert_db import CIAlertDB
 openai.api_key = st.secrets["OPENAI_API_KEY"]  # Make sure your key is set in environment
 
 client = openai.OpenAI(api_key=openai.api_key)
+
+def save_rows(rows, filename="assets/fda_rows.pkl"):
+    with open(filename, "wb") as f:
+        pickle.dump(rows, f)
+    print(f"✅ Saved {len(rows)} rows to {filename}")
+
+def load_rows(filename="assets/fda_rows.pkl"):
+    with open(filename, "rb") as f:
+        rows = pickle.load(f)
+    print(f"✅ Loaded {len(rows)} rows from {filename}")
+    return rows
 
 def parse_openai_json(text: str):
     """
@@ -61,10 +74,15 @@ def fetch_fda_default_table():
 
     return rows
 
-def get_records():
+def get_records(skip_fetch):
     data = []
     try:
-        table_data = fetch_fda_default_table()
+        if not skip_fetch:
+            print("Downloading from site")
+            table_data = fetch_fda_default_table()
+            save_rows(table_data)
+            
+        table_data = load_rows()
         
         for row in table_data:
             print(row)
@@ -158,23 +176,30 @@ def generate_cialert(ndc_entry: str) -> CIAlert:
     except json.JSONDecodeError:
         raise ValueError(f"Failed to parse JSON from OpenAI response:\n{text_response}")
 
+def main(skip_fetch=False):
+    # Initialize DB connection
+    db = CIAlertDB()
+    print("✅ Database connection opened.")
 
-# Initialize DB connection
-db = CIAlertDB()
-print("✅ Database connection opened.")
+    results = get_records(skip_fetch)
+    print(results)
 
-results = get_records()
-print(results)
+    alist = []
+    for rec in results:
+        alert = generate_cialert(rec)
+        alist.append(alert)
+        #print(alert)
 
-alist = []
-for rec in results:
-    alert = generate_cialert(rec)
-    alist.append(alert)
-    #print(alert)
+        # Insert extracted alerts into DB
+        db.insert_alert(alert)
 
-    # Insert extracted alerts into DB
-    db.insert_alert(alert)
+    # Close DB connection
+    db.close()
+    print("✅ Database connection closed.")
 
-# Close DB connection
-db.close()
-print("✅ Database connection closed.")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="FDA table fetcher with optional cache.")
+    parser.add_argument('--skip-fetch', action='store_true', help='Skip fetching FDA site and load from local file')
+    args = parser.parse_args()
+
+    main(skip_fetch=args.skip_fetch)
