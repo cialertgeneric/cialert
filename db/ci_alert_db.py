@@ -34,6 +34,14 @@ class CIAlertDB:
         if "url" not in columns:
             cursor.execute("ALTER TABLE ci_alerts ADD COLUMN url TEXT")
 
+        if "alert_type" not in columns:
+            cursor.execute("""
+                ALTER TABLE ci_alerts ADD COLUMN alert_type TEXT DEFAULT 'Market'
+            """)
+            cursor.execute("""
+                UPDATE ci_alerts SET alert_type = 'Market' WHERE alert_type IS NULL
+            """)
+
         self.conn.commit()
 
     def insert_alert(self, alert: Dict):
@@ -42,12 +50,14 @@ class CIAlertDB:
         if hasattr(alert, "model_dump"):  
             alert = alert.model_dump()
 
+        print(alert)
+
         self.conn.execute("""
         INSERT OR REPLACE INTO ci_alerts (
             date, company, item, item_class, category,
             event_type, confidence_score, summary, source, version,
-            tags, risk_flags, is_critical, url
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            tags, risk_flags, is_critical, url, alert_type
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             alert["date"],
             alert["company"],
@@ -62,7 +72,8 @@ class CIAlertDB:
             ",".join(alert.get("tags", [])) if alert.get("tags") else None,
             ",".join(alert.get("risk_flags", [])) if alert.get("risk_flags") else None,
             1 if alert.get("is_critical", False) else 0,
-            alert.get("url")
+            alert.get("url"),
+            alert.get("alert_type", "Market")
         ))
         self.conn.commit()
 

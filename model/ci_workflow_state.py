@@ -26,8 +26,9 @@ class AlertRequest(BaseModel):
     event_types: Optional[List[str]] = []         # e.g., ["Approval", "Licensing", "Trial Readout"]
 
     # --- New: Execution Frequency ---
-    frequency: Literal["4h", "8h", "24h", "weekly"] = "24h"
+    frequency: Literal["1h", "2h", "3h", "4h", "8h", "24h", "weekly"] = "24h"
     change_id: Optional[str]
+#    alert_type: Optional[str] # e.g. "market", "fda", "ema"
 
 # --- Prompt 1: NewsArticle ---
 class NewsArticle(BaseModel):
@@ -56,6 +57,7 @@ class CIAlert(BaseModel):
     risk_flags: Optional[List[str]] = []
     is_critical: bool = False
     url: str
+    alert_type: str
 
 # --- Prompt 3: Validation ---
 class ValidationResult(BaseModel):

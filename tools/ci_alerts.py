@@ -139,7 +139,8 @@ def create_ci_alerts(state: CIWorkflowState) -> CIWorkflowState:
                     tags=item.get("tags", []),
                     risk_flags=item.get("risk_flags", []),
                     is_critical=item.get("is_critical", False),
-                    url=item.get("url")
+                    url=item.get("url"),
+                    alert_type="Market"
                 )
             )
 

@@ -1,0 +1,180 @@
+import os
+import json
+from datetime import date, datetime
+from typing import List, Optional
+from pydantic import BaseModel, Field
+import openai
+import streamlit as st
+import requests
+import zipfile
+import pandas as pd
+import re
+from bs4 import BeautifulSoup
+
+from model.ci_workflow_state import CIAlert
+from db.ci_alert_db import CIAlertDB
+
+# --- OpenAI API Key ---
+openai.api_key = st.secrets["OPENAI_API_KEY"]  # Make sure your key is set in environment
+
+client = openai.OpenAI(api_key=openai.api_key)
+
+def parse_openai_json(text: str):
+    """
+    Remove Markdown code fences if present and parse JSON.
+    """
+    # Remove ```json or ``` at start and ``` at end
+    text = re.sub(r"^```json", "", text, flags=re.MULTILINE)
+    text = re.sub(r"^```", "", text, flags=re.MULTILINE)
+    text = re.sub(r"```$", "", text, flags=re.MULTILINE)
+    text = text.strip()
+    
+    return json.loads(text)
+
+def fetch_fda_default_table():
+    url = "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=reportsSearch.process"
+
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Content-Type": "application/x-www-form-urlencoded"
+    }
+
+    response = requests.post(url, headers=headers)
+    response.raise_for_status()
+    #print(response.text)
+
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    # Look for the table with class 'resultsTable'
+    table = soup.find("table")
+    if not table:
+        raise ValueError("No results table found.")
+
+    # Extract the rows
+    rows = []
+    for tr in table.find_all("tr"):
+        cells = tr.find_all(["th", "td"])
+
+        row = [cell.get_text("%", strip=True) for cell in cells]
+        if row:
+            rows.append(row)
+
+    return rows
+
+def get_records():
+    data = []
+    try:
+        table_data = fetch_fda_default_table()
+        
+        for row in table_data:
+            print(row)
+            data.append(row)
+    except Exception as e:
+        print("Error:", e)
+
+    headers = data[0]
+    rows = data[1:]
+
+    # Create DataFrame
+    df = pd.DataFrame(rows, columns=headers)
+    df[['Drug Name Cleaned', 'Approval Type']] = df['Drug Name'].str.split('%', n=1, expand=True)
+
+    # Optional: strip extra spaces
+    df['Drug Name Cleaned'] = df['Drug Name Cleaned'].str.strip()
+    df['Approval Type'] = df['Approval Type'].str.replace('%', '')
+    # Drop original 'Drug Name' column
+    df = df.drop(columns=['Drug Name'])
+
+    # Rename 'Drug Name Cleaned' back to 'Drug Name'
+    df = df.rename(columns={'Drug Name Cleaned': 'Drug Name'})
+    df = df[df['Submission Classification%*'].str.strip().str.lower() != 'labeling']
+
+    results = []
+
+    if not df.empty:
+        for idx, row in df.iterrows():
+            topic = f"""
+                APPROVAL DATE: {row['Approval Date']}
+                DRUG NAME: {row['Drug Name']}
+                APPROVAL TYPE: {row['Approval Type']}
+                SUBMISSION: {row['Submission']}
+                ACTIVE INGREDIENTS: {row['Active Ingredients']}
+                COMPANY: {row['Company']}
+                SUBMISSION CLASSIFICATION: {row['Submission Classification%*']}
+                SUBMISSION STATUS: {row['Submission Status']}
+            """
+            print("Topic:\n", topic)
+            results.append(topic)
+            
+    
+    return results
+
+
+# --- Function to generate CIAlert from NDC entry ---
+def generate_cialert(ndc_entry: str) -> CIAlert:
+    prompt = f"""
+        You are a Competitive Intelligence assistant. Generate a JSON object following this schema:
+
+        {CIAlert.schema_json(indent=2)}
+
+        Input NDC entry:
+        {ndc_entry}
+
+        Requirements:
+        - Read APPROVAL DATE for date field which formatted as MM/DD/YYYY and convert that to format like 'August 20, 2025'.
+        - event_type should describe the type of FDA Approval or Tentative Approval
+        - confidence_score should reflect reliability (0–10).
+        - alert_type must be "FDA".
+        - Output only valid JSON matching the schema.
+        - Use the format to produce summary "[Company] [Drug Name] [INN/Active] received FDA [BLA]/ ANDA] / [NDA] approval / tentative approval on [date]"
+        - Add tags and risk flags as well
+        - Add url with "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=reportsSearch.process"
+        - Add source as "FDA"
+        - Update event_type with format "FDA [NDA/ANDA/BLA] Approval"
+        - Do not add active ingredient into the summary
+        - Format the summary in correct sentence formation
+        - Read SUBMISSION value with SUPPL-18 as Supplementary 18th Approval
+        - Add following into summary if applicable, When supplementary / subsequent approval use SUBMISSION, then just specify that it is a “Supplementary nth Approval” and maybe also mention that it is the 15th / 55th / 21st/ 11th etc. supplement approval. 
+        - Add into summary If there is a mention under submission classification, include that too e.g. efficacy, CMC or REMS
+        """
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "user", "content": prompt}
+        ],
+        temperature=0,
+        max_tokens=12000
+    )
+
+    # Extract text content
+    text_response = response.choices[0].message.content.strip()
+
+    # Parse JSON
+    try:
+        print(text_response)
+        alert_data = parse_openai_json(text_response)
+        return CIAlert(**alert_data)
+    except json.JSONDecodeError:
+        raise ValueError(f"Failed to parse JSON from OpenAI response:\n{text_response}")
+
+
+# Initialize DB connection
+db = CIAlertDB()
+print("✅ Database connection opened.")
+
+results = get_records()
+print(results)
+
+alist = []
+for rec in results:
+    alert = generate_cialert(rec)
+    alist.append(alert)
+    #print(alert)
+
+    # Insert extracted alerts into DB
+    db.insert_alert(alert)
+
+# Close DB connection
+db.close()
+print("✅ Database connection closed.")

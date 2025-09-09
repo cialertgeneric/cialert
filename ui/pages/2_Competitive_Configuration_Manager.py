@@ -24,6 +24,13 @@ logger = get_logger(app_module="configuration manager", app_logger="ci_ui_apps",
 
 render_header()
 
+def is_number_parse(s):
+    try:
+        int(s)  
+        return True
+    except ValueError:
+        return False
+
 if "logged_in" not in st.session_state or not st.session_state.logged_in:
     logger.info("User prompted for authentication", extra=st.session_state.log_extra)
     login()
@@ -103,8 +110,9 @@ else:
                 for _, row in edited_df.iterrows():
                     # Check if max_results exists and is not NaN before converting
                     max_results_value = row.get("max_results")
+                    print(max_results_value)
                     max_results = 10
-                    if math.isnan(max_results_value) or max_results_value is None:
+                    if not is_number_parse(max_results_value) or max_results_value is None:
                         max_results = 10
                     else:
                         max_results = int(max_results_value)
