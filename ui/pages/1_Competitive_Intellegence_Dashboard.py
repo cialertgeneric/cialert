@@ -88,7 +88,7 @@ def show_dashboard():
     # --- Page config ---
     st.set_page_config(page_title="SignaX by Inovis - Executive CI Alerts Dashboard", page_icon=Image.open("assets/INOVIS-logo-alone-2025.png"), layout="wide", initial_sidebar_state="expanded")
     with st.container(height=1, border=False):
-        st_autorefresh(interval=30000, key="data_refresh")
+        st_autorefresh(interval=300000, key="data_refresh")
 
     #print("Loading Alerts")
     df = load_alerts()
