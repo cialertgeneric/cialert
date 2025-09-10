@@ -74,15 +74,44 @@ def fetch_fda_default_table():
 
     return rows
 
-def get_records(skip_fetch):
+def get_application_details(drug_name, appl_no):
+    url = f"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo={appl_no}"
+
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Content-Type": "application/x-www-form-urlencoded"
+    }
+
+    response = requests.post(url, headers=headers)
+    response.raise_for_status()
+    #print(response.text)
+
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    # Look for the table with class 'resultsTable'
+    table = soup.find("table")
+    if not table:
+        raise ValueError("No results table found.")
+
+    # Extract the rows
+    rows = []
+    dosage = ""
+    strengths = []
+
+    for tr in table.find_all("tr"):
+        cells = tr.find_all(["th", "td"])
+
+        row = [cell.get_text("%", strip=True) for cell in cells]
+        if drug_name in row:
+            strengths.append(row[2].lower())
+            dosage = row[3].lower()
+
+    return (strengths, dosage)
+
+def get_records():
     data = []
     try:
-        if not skip_fetch:
-            print("Downloading from site")
-            table_data = fetch_fda_default_table()
-            save_rows(table_data)
-            
-        table_data = load_rows()
+        table_data = fetch_fda_default_table()
         
         for row in table_data:
             print(row)
@@ -111,6 +140,12 @@ def get_records(skip_fetch):
 
     if not df.empty:
         for idx, row in df.iterrows():
+            strength, dosage = get_application_details(row["Drug Name"], row["Approval Type"].split("#")[1])
+
+            dos = dosage.split(";")
+            if (len(dos) > 1):
+                dosage = f"{dos[1]} {dos[0]}"
+
             topic = f"""
                 APPROVAL DATE: {row['Approval Date']}
                 DRUG NAME: {row['Drug Name']}
@@ -120,11 +155,15 @@ def get_records(skip_fetch):
                 COMPANY: {row['Company']}
                 SUBMISSION CLASSIFICATION: {row['Submission Classification%*']}
                 SUBMISSION STATUS: {row['Submission Status']}
+                STRENGTH: {strength}
+                DOSAGE: {dosage}
             """
             print("Topic:\n", topic)
             results.append(topic)
             
-    
+            
+    save_rows(results)
+
     return results
 
 
@@ -144,15 +183,14 @@ def generate_cialert(ndc_entry: str) -> CIAlert:
         - confidence_score should reflect reliability (0–10).
         - alert_type must be "FDA".
         - Output only valid JSON matching the schema.
-        - Use the format to produce summary "[Company] [Drug Name] [INN/Active] received FDA [BLA]/ ANDA] / [NDA] approval / tentative approval on [date]"
+        - Use the format to produce summary "[Company] received FDA [BLA]/ ANDA] / [NDA] approval / tentative approval for [Drug Name]([Active Ingredients] [Strengh] [Dosage]) on [date]"
         - Add tags and risk flags as well
         - Add url with "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=reportsSearch.process"
         - Add source as "FDA"
         - Update event_type with format "FDA [NDA/ANDA/BLA] Approval"
-        - Do not add active ingredient into the summary
         - Format the summary in correct sentence formation
-        - Read SUBMISSION value with SUPPL-18 as Supplementary 18th Approval
-        - Add following into summary if applicable, When supplementary / subsequent approval use SUBMISSION, then just specify that it is a “Supplementary nth Approval” and maybe also mention that it is the 15th / 55th / 21st/ 11th etc. supplement approval. 
+        - Read SUBMISSION value with SUPPL-18 as 18th supplementary approval
+        - Add following into summary if applicable, When supplementary / subsequent approval use SUBMISSION, then just specify that it is a “supplementary nth approval” and maybe also mention that it is the 15th / 55th / 21st/ 11th etc. supplement approval. 
         - Add into summary If there is a mention under submission classification, include that too e.g. efficacy, CMC or REMS
         """
 
@@ -181,7 +219,12 @@ def main(skip_fetch=False):
     db = CIAlertDB()
     print("✅ Database connection opened.")
 
-    results = get_records(skip_fetch)
+    results = []
+    if not skip_fetch:
+        results = get_records()
+    else:
+        results = load_rows()
+
     print(results)
 
     alist = []
