@@ -157,6 +157,7 @@ def get_records():
                 SUBMISSION STATUS: {row['Submission Status']}
                 STRENGTH: {strength}
                 DOSAGE: {dosage}
+                SITE URL: https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo={row["Approval Type"].split("#")[1]}
             """
             print("Topic:\n", topic)
             results.append(topic)
@@ -185,13 +186,13 @@ def generate_cialert(ndc_entry: str) -> CIAlert:
         - Output only valid JSON matching the schema.
         - Use the format to produce summary "[Company] received FDA [BLA]/ ANDA] / [NDA] approval / tentative approval for [Drug Name]([Active Ingredients] [Strengh] [Dosage]) on [date]"
         - Add tags and risk flags as well
-        - Add url with "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=reportsSearch.process"
         - Add source as "FDA"
         - Update event_type with format "FDA [NDA/ANDA/BLA] Approval"
         - Format the summary in correct sentence formation
         - Read SUBMISSION value with SUPPL-18 as 18th supplementary approval
         - Add following into summary if applicable, When supplementary / subsequent approval use SUBMISSION, then just specify that it is a “supplementary nth approval” and maybe also mention that it is the 15th / 55th / 21st/ 11th etc. supplement approval. 
         - Add into summary If there is a mention under submission classification, include that too e.g. efficacy, CMC or REMS
+        - Read url from SITE URL 
         """
 
     response = client.chat.completions.create(
