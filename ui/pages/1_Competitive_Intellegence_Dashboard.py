@@ -68,7 +68,7 @@ def parse_markdown(markdown_text: str):
 # -----------------------
 DB_PATH = "data/ci_alerts.db"
 
-@st.cache_data(ttl=30)
+#@st.cache_data(ttl=30)
 def load_alerts():
     conn = sqlite3.connect(DB_PATH)
     df = pd.read_sql_query("SELECT * FROM ci_alerts ORDER BY date, confidence_score DESC", conn)
@@ -217,6 +217,9 @@ def show_dashboard():
         max_results = st.slider("Max Results", 10, 200, 100, step=10)
         from_date = st.date_input("From Date", value=df['date'].max())
         to_date = st.date_input("To Date", value=date.today())
+        # if from_date or to_date:
+        #     load_alerts.clear()
+        #     st.rerun()
 
     # --- Apply filters ---
     filtered_df = df.copy()
