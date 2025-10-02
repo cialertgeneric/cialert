@@ -44,6 +44,7 @@ def parse_openai_json(text: str):
     
     return json.loads(text)
 
+# Step 1 - To retrieve the inforamtion from FDA website 
 def fetch_fda_default_table():
     url = "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=reportsSearch.process"
 
@@ -74,6 +75,7 @@ def fetch_fda_default_table():
 
     return rows
 
+# Step 2.1 Getting details on the drug approval 
 def get_application_details(drug_name, appl_no):
     url = f"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo={appl_no}"
 
@@ -108,6 +110,7 @@ def get_application_details(drug_name, appl_no):
 
     return (strengths, dosage)
 
+# Step 2 - Process all the recocrds received from FDA site on approvals 
 def get_records():
     data = []
     try:
