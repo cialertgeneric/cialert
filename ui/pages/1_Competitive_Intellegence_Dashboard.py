@@ -215,7 +215,7 @@ def show_dashboard():
         if has_access("alert_score"):
             min_score = st.slider("Min Confidence Score", 0.0, 10.0, 1.0, 0.1)
         max_results = st.slider("Max Results", 10, 2000, 500, step=10)
-        from_date = st.date_input("From Date", value=df['date'].max())
+        from_date = st.selectbox("From Date", df['date'].drop_duplicates().sort_values(ascending=False).head(3))
         to_date = st.date_input("To Date", value=date.today())
         # if from_date or to_date:
         #     load_alerts.clear()
