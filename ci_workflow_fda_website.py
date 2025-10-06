@@ -17,7 +17,7 @@ from model.ci_workflow_state import CIAlert
 from db.ci_alert_db import CIAlertDB
 
 # --- OpenAI API Key ---
-openai.api_key = st.secrets["OPENAI_API_KEY"]  # Make sure your key is set in environment
+openai.api_key = st.secrets["OPENAI_API_KEY"]  
 
 client = openai.OpenAI(api_key=openai.api_key)
 
