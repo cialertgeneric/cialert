@@ -362,9 +362,18 @@ If no results were found, explain that politely and suggest alternative queries.
                 # Query database directly for all records from this source
                 import sqlite3
                 conn = sqlite3.connect(self.db_path)
-                query_sql = f"SELECT * FROM ci_alerts WHERE source = ? ORDER BY date DESC LIMIT ?"
-                df = pd.read_sql_query(query_sql, conn, params=[detected_source, k])
+                query_sql = f"SELECT * FROM ci_alerts WHERE source = ?"
+                df = pd.read_sql_query(query_sql, conn, params=[detected_source])
                 conn.close()
+
+                # Convert date strings to datetime for proper sorting
+                df['date_parsed'] = pd.to_datetime(df['date'], format='%B %d, %Y', errors='coerce')
+
+                # Sort by parsed date descending (latest first) and take top k
+                df = df.sort_values('date_parsed', ascending=False).head(k)
+
+                # Drop the temporary date_parsed column
+                df = df.drop('date_parsed', axis=1)
 
                 logger.info(f"✅ Direct query returned {len(df)} records for {detected_source}", extra=st.session_state.get("log_extra", {}))
                 return df
