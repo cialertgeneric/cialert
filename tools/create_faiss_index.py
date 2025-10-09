@@ -172,22 +172,27 @@ Summary:
             List[Document]: List of LangChain documents
         """
         print(f"\n📝 Creating documents from records...")
+        print(f"   Filtering out records with alert_type = 'Market'...")
+
+        # Filter out records with alert_type = "Market"
+        df_filtered = df[df['alert_type'] != 'Market'].copy()
+        print(f"   Filtered from {len(df)} to {len(df_filtered)} records (excluded {len(df) - len(df_filtered)} 'Market' alerts)")
 
         documents = []
-        for idx, row in df.iterrows():
+        for idx, row in df_filtered.iterrows():
             try:
                 doc = self.create_document(row)
                 documents.append(doc)
 
                 # Progress indicator
                 if (idx + 1) % 100 == 0:
-                    print(f"   Processed {idx + 1}/{len(df)} records...")
+                    print(f"   Processed {idx + 1}/{len(df_filtered)} records...")
 
             except Exception as e:
                 print(f"⚠️  Warning: Failed to process record {row.get('id', idx)}: {e}")
                 continue
 
-        print(f"✅ Created {len(documents)} documents")
+        print(f"✅ Created {len(documents)} documents (excluding 'Market' alert types)")
         return documents
 
     def create_index(self, documents: List[Document]) -> FAISS:
