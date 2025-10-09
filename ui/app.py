@@ -82,7 +82,7 @@ else:
         "Insights": [
             st.Page("pages/1_Competitive_Intellegence_Dashboard.py", title="Dashboard", icon=":material/home:"),
             st.Page("pages/4_Competitive_intelligence_Report.py", title="Reports", icon=":material/picture_as_pdf:"),
-            st.Page("pages/9_Conversational_AI.py", title="Regualatory AI", icon=":material/mark_unread_chat_alt:"),
+            st.Page("pages/9_Conversational_AI.py", title="Regulatory AI", icon=":material/mark_unread_chat_alt:"),
             st.Page("pages/8_Record_Alert.py", title="Add News Alert", icon=":material/notification_add:"),
             st.Page("pages/6_Competitive_Intelligence_Usage.py", title="Help", icon=":material/help:")
         ],
