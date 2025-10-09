@@ -644,12 +644,22 @@ else:
     user_input = st.chat_input("Ask a question about regulatory alerts...", key="user_query")
     
     if user_input:
+        # Check if user wants to clear chat
+        clear_keywords = ['clear chat', 'clear session', 'clear history', 'reset chat', 'new chat', 'start over']
+        if any(keyword in user_input.lower() for keyword in clear_keywords):
+            # Clear chat history and conversation messages
+            st.session_state.chat_history = []
+            st.session_state.conversation_messages = []
+            logger.info("Chat session cleared by user", extra=st.session_state.get("log_extra", {}))
+            st.success("✅ Chat session cleared!")
+            st.rerun()
+
         # Add user message to chat history
         st.session_state.chat_history.append({
             "role": "user",
             "content": user_input
         })
-        
+
         # Process query
         with st.spinner("Thinking..."):
             response = st.session_state.ai_system.process_query(
