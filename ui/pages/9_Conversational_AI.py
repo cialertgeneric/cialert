@@ -641,7 +641,7 @@ else:
     
     # Chat input (bottom of page)
     st.markdown("---")
-    user_input = st.chat_input("Ask a question about regulatory alerts...", key="user_query")
+    user_input = st.chat_input("Ask a question about regulatory alerts (Latest EMA | FDA | MPA | AIFA approvals | pending approvals or clear chat)...", key="user_query")
     
     if user_input:
         # Check if user wants to clear chat
