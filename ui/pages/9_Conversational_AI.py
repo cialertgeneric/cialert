@@ -355,34 +355,47 @@ If no results were found, explain that politely and suggest alternative queries.
 
             logger.info(f"📊 Found {len(results_with_scores)} results from FAISS", extra=st.session_state.get("log_extra", {}))
 
-            # If source detected, use direct database query for better results
+            # If source detected, try direct database query first
             if detected_source:
                 logger.info(f"🔍 Using direct database query for source: {detected_source}", extra=st.session_state.get("log_extra", {}))
 
-                # Query database directly for all records from this source
+                # Query database directly for all records from this source (using LIKE for partial matches)
                 import sqlite3
                 conn = sqlite3.connect(self.db_path)
-                query_sql = f"SELECT * FROM ci_alerts WHERE source = ?"
-                df = pd.read_sql_query(query_sql, conn, params=[detected_source])
+                query_sql = f"SELECT * FROM ci_alerts WHERE source LIKE ?"
+                df = pd.read_sql_query(query_sql, conn, params=[f'%{detected_source}%'])
                 conn.close()
 
-                # Convert date strings to datetime for proper sorting
-                df['date_parsed'] = pd.to_datetime(df['date'], format='%B %d, %Y', errors='coerce')
+                # If direct query returns results, use them
+                if not df.empty:
+                    # Convert date strings to datetime for proper sorting
+                    df['date_parsed'] = pd.to_datetime(df['date'], format='%B %d, %Y', errors='coerce')
 
-                # Sort by parsed date descending (latest first) and take top k
-                df = df.sort_values('date_parsed', ascending=False).head(k)
+                    # Sort by parsed date descending (latest first) and take top k
+                    df = df.sort_values('date_parsed', ascending=False).head(k)
 
-                # Drop the temporary date_parsed column
-                df = df.drop('date_parsed', axis=1)
+                    # Drop the temporary date_parsed column
+                    df = df.drop('date_parsed', axis=1)
 
-                logger.info(f"✅ Direct query returned {len(df)} records for {detected_source}", extra=st.session_state.get("log_extra", {}))
-                return df
+                    logger.info(f"✅ Direct query returned {len(df)} records for {detected_source}", extra=st.session_state.get("log_extra", {}))
+                    return df
+                else:
+                    # No results from direct query, fallback to FAISS filtering
+                    logger.info(f"⚠️ Direct query returned 0 results, falling back to FAISS filtering", extra=st.session_state.get("log_extra", {}))
+                    # Continue to FAISS filtering below
 
-            # Otherwise use FAISS filtered results
-            else:
-                # Filter by detected source if any (this branch won't be reached with current logic)
-                filtered_results = results_with_scores
+            # Use FAISS filtering if we have detected source but no direct DB results
+            if detected_source:
+                # Filter FAISS results by source (using partial match)
+                filtered_results = [
+                    (result, score) for result, score in results_with_scores
+                    if detected_source in result.metadata.get('source', '')
+                ]
+                logger.info(f"🔍 FAISS filtered to {len(filtered_results)} results for source containing: {detected_source}", extra=st.session_state.get("log_extra", {}))
                 results_with_scores = filtered_results[:k]
+            else:
+                # No source filter, just limit results
+                results_with_scores = results_with_scores[:k]
 
             # Log top 3 results for debugging
             for idx, (result, score) in enumerate(results_with_scores[:3], 1):
