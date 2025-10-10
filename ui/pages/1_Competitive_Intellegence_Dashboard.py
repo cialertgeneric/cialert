@@ -310,7 +310,8 @@ def show_dashboard():
     filter_df_aifa = filtered_df[(filtered_df["alert_type"] == "AIFA")]
     filter_df_mpa = filtered_df[(filtered_df["alert_type"] == "MPA")]
     filter_df_infarmed = filtered_df[(filtered_df["alert_type"] == "Infarmed")]
-    tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
+    filter_df_ansm = filtered_df[(filtered_df["alert_type"] == "ANSM")]
+    tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10, tab11 = st.tabs([
             f"Market ({len(filter_df_market)})", 
             f"FDA ({len(filter_df_fda)})", 
             f"EMA ({len(filter_df_ema)})",
@@ -321,6 +322,7 @@ def show_dashboard():
             f"AIFA ({len(filter_df_aifa)})",
             f"MPA ({len(filter_df_mpa)})",
             f"Infarmed ({len(filter_df_infarmed)})",
+            f"ANSM ({len(filter_df_ansm)})",
         ]
     )
 
@@ -1002,6 +1004,81 @@ def show_dashboard():
     with tab10:
         selected_alerts = []  # List to store selected alerts
         filtered_df = filter_df_infarmed
+
+        for i, row in filtered_df.iterrows():
+            tags_html = "".join(f"<span class='tag'>{t}</span>" for t in row.get('tags', []))
+            risk_html = "".join(f"<span class='risk-flag'>{r}</span>" for r in row.get('risk_flags', []))
+
+            alert_container = st.container()
+            with alert_container:
+                if has_access("alert_score"):
+                    st.markdown(f"""
+                    <div class='alert-card'>
+                        <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
+                        <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Score:</b> {row['confidence_score']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
+                        <div style="margin-top: 0.5rem;color:#565656;"><b>Summary:</b> {row['summary']}
+                        <a href="{row['url']}" target="_blank">{extract_domain(row['url'])}</a></div>
+                        <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                else:
+                    st.markdown(f"""
+                    <div class='alert-card'>
+                        <div class='alert-header'>{row['company']} – <b>{row['item']}</b> <i>({row['item_class']})</i></div>
+                        <div><b>Date:</b> {row['date']} | <b>Category:</b> {row['category']} | <b>Event(s):</b> {', '.join(row['event_type'])}</div>
+                        <div style="margin-top: 0.5rem;color:#565656;"><b>Summary:</b> {row['summary']}
+                        <a href="{row['url']}" target="_blank">{extract_domain(row['url'])}</a></div>
+                        <div style="margin-top: 0.5rem;">{tags_html} {risk_html}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                # Checkbox to select this alert
+                checked = st.checkbox("Select this alert to generate report", key=f"alert_{i}")
+                if checked:
+                    selected_alerts.append(row)
+                    if has_access("update_report"):
+                        select_list = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                        if len(select_list) == 1:
+                            col_button, col_delete, col_blank  = st.columns([3.5, 3.1, 12])
+                            with col_button:
+                                if has_access("update_report"):
+                                    if st.button("Execute Alert Summary", width="stretch", type="primary"):
+                                        # Save selected alerts in session state
+                                        st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                                        if not st.session_state.selected_alerts:
+                                            st.warning("No alerts selected for execution.")
+                                        else:
+                                            # Navigate to summary page
+                                            logger.info("Alert has been selected for report generation", extra=st.session_state.log_extra)
+                                            st.session_state.page = "alert_summary"
+                                            st.rerun()
+                            with col_delete:
+                                if has_access("update_report"):
+                                    if st.button("Delete Report"):
+                                        # Save selected alerts in session state
+                                        st.session_state.selected_alerts = [row.to_dict() for i, row in filtered_df.iterrows() if st.session_state.get(f"alert_{i}", False)]
+                                        if not st.session_state.selected_alerts:
+                                            st.warning("No alerts selected for execution.")
+                                        else:
+                                            # Delete selected reports
+                                            for row in st.session_state.selected_alerts:
+                                                print(row["date"], row["company"], row["item"])
+                                                db.delete_alert(row["date"], row["company"], row["item"])
+
+                                            # Clear cached dataframe and rerun
+                                            load_alerts.clear()
+                                            # Reset checkbox selections
+                                            for i in range(len(filtered_df)):
+                                                st.session_state[f"alert_{i}"] = False
+                                            st.success("Selected alerts deleted successfully")
+                                            st.rerun()
+                        else:
+                            st.caption("Multiple report selection not allowed, please unselect all the alert and select only one to generate report")
+                    else:
+                        st.caption("Access Restricted - This page contains content that is available only to users with the config role. Please contact your system administrator if you believe you should have access.")
+    with tab11:
+        selected_alerts = []  # List to store selected alerts
+        filtered_df = filter_df_ansm
 
         for i, row in filtered_df.iterrows():
             tags_html = "".join(f"<span class='tag'>{t}</span>" for t in row.get('tags', []))
