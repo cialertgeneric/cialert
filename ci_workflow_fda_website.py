@@ -5,7 +5,13 @@ from typing import List, Optional
 from pydantic import BaseModel, Field
 import openai
 import streamlit as st
-import requests
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from webdriver_manager.chrome import ChromeDriverManager
 import zipfile
 import pandas as pd
 import re
@@ -44,71 +50,144 @@ def parse_openai_json(text: str):
     
     return json.loads(text)
 
-# Step 1 - To retrieve the inforamtion from FDA website 
+# Step 1 - To retrieve the information from FDA website using Selenium
 def fetch_fda_default_table():
-    url = "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=reportsSearch.process"
+    # Get current month and year
+    current_date = datetime.now()
+    current_month = current_date.month
+    current_year = current_date.year
 
-    headers = {
-        "User-Agent": "Mozilla/5.0",
-        "Content-Type": "application/x-www-form-urlencoded"
-    }
+    # Setup Chrome options with anti-detection
+    chrome_options = Options()
+    chrome_options.add_argument("--headless=new")
+    chrome_options.add_argument("--no-sandbox")
+    chrome_options.add_argument("--disable-dev-shm-usage")
+    chrome_options.add_argument("--disable-gpu")
+    chrome_options.add_argument("--window-size=1920,1080")
+    chrome_options.add_argument("--disable-blink-features=AutomationControlled")
+    chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+    chrome_options.add_experimental_option("useAutomationExtension", False)
+    chrome_options.add_argument("user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36")
 
-    response = requests.post(url, headers=headers)
-    response.raise_for_status()
-    #print(response.text)
+    # Initialize the driver
+    service = Service(ChromeDriverManager().install())
+    driver = webdriver.Chrome(service=service, options=chrome_options)
 
-    soup = BeautifulSoup(response.text, "html.parser")
+    # Execute CDP commands to hide automation
+    driver.execute_cdp_cmd("Network.setUserAgentOverride", {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    })
+    driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
 
-    # Look for the table with class 'resultsTable'
-    table = soup.find("table")
-    if not table:
-        raise ValueError("No results table found.")
+    try:
+        # Navigate to results page directly with parameters
+        url = f"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=reportsSearch.process&reportSelectMonth={current_month}&reportSelectYear={current_year}&rptName=0"
+        print(f"Fetching FDA data for {current_month}/{current_year}...")
+        driver.set_page_load_timeout(30)
+        driver.get(url)
 
-    # Extract the rows
-    rows = []
-    for tr in table.find_all("tr"):
-        cells = tr.find_all(["th", "td"])
+        # Give page time to load (bypass anti-bot challenges)
+        import time
+        time.sleep(5)
 
-        row = [cell.get_text("%", strip=True) for cell in cells]
-        if row:
-            rows.append(row)
+        # Get the page source and parse with BeautifulSoup
+        page_source = driver.page_source
 
-    return rows
+        # Check if we're blocked
+        if "Challenge" in page_source or "Validation" in page_source:
+            print("⚠️  Bot detection triggered. Waiting longer...")
+            time.sleep(10)
+            page_source = driver.page_source
 
-# Step 2.1 Getting details on the drug approval 
+        soup = BeautifulSoup(page_source, "html.parser")
+
+        # Look for the table
+        table = soup.find("table")
+        if not table:
+            # Save debug info
+            with open("fda_debug.html", "w") as f:
+                f.write(page_source)
+            raise ValueError("No results table found. Check fda_debug.html for details.")
+
+        # Extract the rows
+        rows = []
+        for tr in table.find_all("tr"):
+            cells = tr.find_all(["th", "td"])
+            row = [cell.get_text("%", strip=True) for cell in cells]
+            if row:
+                rows.append(row)
+
+        print(f"✅ Successfully fetched {len(rows)} rows from FDA website")
+        return rows
+
+    except Exception as e:
+        print(f"❌ Error fetching FDA data: {e}")
+        raise
+    finally:
+        driver.quit()
+
+# Step 2.1 Getting details on the drug approval using Selenium
 def get_application_details(drug_name, appl_no):
     url = f"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo={appl_no}"
 
-    headers = {
-        "User-Agent": "Mozilla/5.0",
-        "Content-Type": "application/x-www-form-urlencoded"
-    }
+    # Setup Chrome options with anti-detection
+    chrome_options = Options()
+    chrome_options.add_argument("--headless=new")
+    chrome_options.add_argument("--no-sandbox")
+    chrome_options.add_argument("--disable-dev-shm-usage")
+    chrome_options.add_argument("--disable-gpu")
+    chrome_options.add_argument("--disable-blink-features=AutomationControlled")
+    chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+    chrome_options.add_experimental_option("useAutomationExtension", False)
+    chrome_options.add_argument("user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36")
 
-    response = requests.post(url, headers=headers)
-    response.raise_for_status()
-    #print(response.text)
+    # Initialize the driver
+    service = Service(ChromeDriverManager().install())
+    driver = webdriver.Chrome(service=service, options=chrome_options)
 
-    soup = BeautifulSoup(response.text, "html.parser")
+    # Execute CDP commands to hide automation
+    driver.execute_cdp_cmd("Network.setUserAgentOverride", {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    })
+    driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
 
-    # Look for the table with class 'resultsTable'
-    table = soup.find("table")
-    if not table:
-        raise ValueError("No results table found.")
+    try:
+        driver.set_page_load_timeout(30)
+        driver.get(url)
 
-    # Extract the rows
-    rows = []
-    dosage = ""
-    strengths = []
+        # Give page time to load
+        import time
+        time.sleep(3)
 
-    for tr in table.find_all("tr"):
-        cells = tr.find_all(["th", "td"])
+        # Get the page source and parse with BeautifulSoup
+        page_source = driver.page_source
+        soup = BeautifulSoup(page_source, "html.parser")
 
-        row = [cell.get_text("%", strip=True) for cell in cells]
-        if drug_name in row:
-            strengths.append(row[2].lower())
-            dosage = row[3].lower()
+        # Look for the table
+        table = soup.find("table")
+        if not table:
+            return ([], "")
 
-    return (strengths, dosage)
+        # Extract the rows
+        dosage = ""
+        strengths = []
+
+        for tr in table.find_all("tr"):
+            cells = tr.find_all(["th", "td"])
+            row = [cell.get_text("%", strip=True) for cell in cells]
+            if drug_name in row:
+                if len(row) > 2:
+                    strengths.append(row[2].lower())
+                if len(row) > 3:
+                    dosage = row[3].lower()
+
+        return (strengths, dosage)
+
+    except Exception as e:
+        print(f"⚠️  Error getting details for {drug_name}: {e}")
+        return ([], "")
+    finally:
+        driver.quit()
 
 # Step 2 - Process all the recocrds received from FDA site on approvals 
 def get_records():
@@ -122,6 +201,7 @@ def get_records():
     except Exception as e:
         print("Error:", e)
 
+    print(data)
     headers = data[0]
     rows = data[1:]
 
