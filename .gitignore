@@ -20,7 +20,7 @@ Thumbs.db
 *.tmp
 
 # Project specific
-data/
+#data/
 logs/
 outputs/
 

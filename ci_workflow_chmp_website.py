@@ -20,7 +20,8 @@ from db.ci_alert_db import CIAlertDB
 
 # from tools.crawl_sites import crawlurls
 
-site_url = 'https://www.ema.europa.eu/en/news'
+#site_url = 'https://www.ema.europa.eu/en/news'
+site_url = 'https://www.ema.europa.eu/en/committees/committee-medicinal-products-human-use-chmp'
 
 openai.api_key = st.secrets["OPENAI_API_KEY"]  # Make sure your key is set in environment
 
@@ -58,18 +59,67 @@ def get_chmp_site_list(search_text: str, month: str):
         if text and search_text.lower() in text.lower():
             links = [a["href"] for a in div.find_all("a", href=True)]
             for link in links:
-                if link.startswith("/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp") and link not in matches and link.find(month) != -1:
+                print(link)
+                if link.startswith("/en/news/meeting-highlights-committee-medicinal-products-human-use") and link not in matches and link.find(month) != -1:
                     matches.append(link)
     
     return matches
 
+import requests
+from requests.exceptions import ConnectionError, HTTPError, Timeout
+
+def url_exists(url):
+    """
+    Checks if a URL exists and is reachable using a HEAD request.
+    Returns True for success (2xx status codes) or redirection (3xx status codes).
+    """
+    try:
+        # Use HEAD request to avoid downloading the full content
+        response = requests.head(url, timeout=5)
+        # Check if the status code indicates success (2xx) or redirection (3xx)
+        if 200 <= response.status_code < 400:
+            return True
+        else:
+            # Handle specific error codes like 404 (Not Found), 403 (Forbidden), etc.
+            print(f"URL exists, but returned status code: {response.status_code}")
+            return False
+    except ConnectionError as e:
+        print(f"Connection error (e.g., DNS failure, refused connection): {e}")
+        return False
+    except Timeout as e:
+        print(f"Timeout error: {e}")
+        return False
+    except HTTPError as e:
+        print(f"HTTP error occurred: {e}")
+        return False
+    except requests.exceptions.RequestException as e:
+        # Catch any other requests exception
+        print(f"An unexpected error occurred: {e}")
+        return False
+
+def get_current_month_lowercase():
+    """
+    Returns the current month's full name in lowercase (e.g., 'november').
+    """
+    # Get the current date and time
+    now = datetime.now()
+    
+    # Format as full month name (%B) and convert to lowercase
+    month_name = now.strftime("%B").lower()
+    
+    return month_name
+
 def get_chmp_site_data(url):
+
+    if not url_exists(url):
+        return "No additional data found"
+
     headers = {
         "User-Agent": "Mozilla/5.0",
         "Content-Type": "application/x-www-form-urlencoded"
     }
 
-    response = requests.post(url, headers=headers)
+    response = requests.get(url, headers=headers)
     response.raise_for_status()
     # HTML content
     html_content = response.text
@@ -162,7 +212,7 @@ def generate_cialert(input_data: str) -> CIAlert:
                 - Extensions, new indications, or label changes
                 - Whether the update applies outside Europe
                 - Critical clinical or market insights
-            2. Generate a JSON object following this schema:
+            2. Generate only a JSON object following below schema, no additional output, follow the below json schema at any cost:
                 {CIAlert.schema_json(indent=2)}
 
         Requirements for the CIAlert:
@@ -205,7 +255,8 @@ def generate_cialert(input_data: str) -> CIAlert:
 
 #################################### Main Starts here ######################################
 
-site_list = get_chmp_site_list(search_text="Meeting highlights from the Committee for Medicinal Products for Human", month="july")
+site_list = get_chmp_site_list(search_text="Meeting highlights from the Committee for Medicinal Products for Human", month=get_current_month_lowercase())
+print("site_list:", site_list)
 
 for site in site_list:
     response = get_chmp_site_data(url=f"https://www.ema.europa.eu{site}")

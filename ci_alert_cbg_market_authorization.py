@@ -69,7 +69,7 @@ class CBGNewAuthorizationProcessor:
             batch_size (int): Number of records to process in one OpenAI call (default: 20)
         """
         self.base_url = "https://www.geneesmiddeleninformatiebank.nl/ords"
-        self.target_url = "https://www.geneesmiddeleninformatiebank.nl/ords/f?p=111:2::NEWRVG:::P0_DOMAIN,P0_LANG,P2_QS,P2_AS_PROD,P2_AS_RVGNR,P2_AS_EU1,P2_AS_EU2,P2_AS_ACTSUB,P2_AS_INACTSUB,P2_AS_NOTINACT,P2_AS_ADDM,P2_AS_ARMM,P2_AS_APPDATE,P2_AS_APPDATS,P2_AS_ATC,P2_AS_PHARM,P2_AS_MAH,P2_AS_ROUTE,P2_AS_AUTHS,P2_AS_TGTSP,P2_AS_INDIC,P2_AS_TXTF,P2_AS_TXTI,P2_AS_TXTC,P2_RESPAGE,P2_SORT,P2_RESPPG,P2_OPTIONS:H,EN,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,,,,17-09-2025,17-08-2025,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,1,PRODA,81,"
+        self.target_url = "https://www.geneesmiddeleninformatiebank.nl/ords/f?p=111:2::NEWRVG:::P0_DOMAIN,P0_LANG,P2_QS,P2_AS_PROD,P2_AS_RVGNR,P2_AS_EU1,P2_AS_EU2,P2_AS_ACTSUB,P2_AS_INACTSUB,P2_AS_NOTINACT,P2_AS_ADDM,P2_AS_ARMM,P2_AS_APPDATE,P2_AS_APPDATS,P2_AS_ATC,P2_AS_PHARM,P2_AS_MAH,P2_AS_ROUTE,P2_AS_AUTHS,P2_AS_TGTSP,P2_AS_INDIC,P2_AS_TXTF,P2_AS_TXTI,P2_AS_TXTC,P2_RESPAGE,P2_SORT,P2_RESPPG,P2_OPTIONS:H,EN,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,,,,25-11-2025,01-08-2025,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,%5C%5C,1,PRODA,1000,"
         self.batch_size = batch_size
     
     def read_website_content(self) -> str:

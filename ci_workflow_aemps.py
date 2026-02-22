@@ -20,7 +20,7 @@ from db.ci_alert_db import CIAlertDB
 
 # from tools.crawl_sites import crawlurls
 
-site_url = 'https://cima.aemps.es/cima/rest/medicamentos?cargaprincipiosactivos=true&nuevos=2&estados=1'
+site_url = 'https://cima.aemps.es/cima/rest/medicamentos?cargaprincipiosactivos=true&nuevos=10&estados=1'
 
 openai.api_key = st.secrets["OPENAI_API_KEY"]  # Make sure your key is set in environment
 

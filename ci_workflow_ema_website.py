@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 import pickle
 import argparse
 from io import BytesIO
+import time
 
 from model.ci_workflow_state import CIAlert
 from db.ci_alert_db import CIAlertDB
@@ -106,7 +107,7 @@ def get_records():
 
     df = download_ema_excel(excel_url)
 
-    df = filter_by_month_year(df, 2025, 9)
+    df = filter_by_month_year(df, 2026, 2)
 
     results = []
 

@@ -546,7 +546,7 @@ Create one alert for EACH record. Return actual data values, NOT schema definiti
                 print("\n✗ Failed to establish session. Aborting.")
                 return
             
-            for i in range(0, 1070, 10):
+            for i in range(570, 1070, 10):
                 # Step 2: Fetch medicine applications via JSF POST
                 print("id : ", i)
                 xml_data = self.fetch_medicine_applications(records_start_page=i, records_per_page=10)
